@@ -4,8 +4,10 @@ SCRIPT_VERSION="3.0.6"
 UPDATE_AVAILABLE=false
 DIR_prosekov="/usr/local/prosekov_reverse/"
 LANG_FILE="${DIR_prosekov}selected_language"
-SCRIPT_URL="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/install_prosekov.sh"
-LANG_BASE_URL="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/src/lang"
+REPO_SLUG="prksv/prosekov-reverse-coverass"
+RAW_BASE_URL="https://raw.githubusercontent.com/${REPO_SLUG}/refs/heads/main"
+SCRIPT_URL="${RAW_BASE_URL}/install_prosekov.sh"
+LANG_BASE_URL="${RAW_BASE_URL}/src/lang"
 
 COLOR_RESET="\033[0m"
 COLOR_GREEN="\033[1;32m"
@@ -23,8 +25,8 @@ download_with_mirrors() {
     # Mirror URLs (GitHub raw content proxies)
     local mirrors=(
         "$file_url"
-        "https://cdn.jsdelivr.net/gh/eGamesAPI/prosekov-reverse-proxy@main/${file_url#*main/}"
-        "https://raw.githack.com/eGamesAPI/prosekov-reverse-proxy/main/${file_url#*main/}"
+        "https://cdn.jsdelivr.net/gh/${REPO_SLUG}@main/${file_url#*main/}"
+        "https://raw.githack.com/${REPO_SLUG}/main/${file_url#*main/}"
         "https://ghproxy.com/${file_url}"
     )
     
@@ -64,6 +66,37 @@ download_with_mirrors() {
         rm -f "$temp_file"
         return 1
     fi
+}
+
+download_direct_with_validation() {
+    local file_url="$1"
+    local dest_file="$2"
+    local file_type="${3:-script}"
+    local temp_file="${dest_file}.tmp"
+
+    if command -v curl &> /dev/null; then
+        local http_code
+        http_code=$(curl -sL -w "%{http_code}" --connect-timeout 10 --max-time 30 "$file_url" -o "$temp_file" 2>/dev/null)
+        if [ "$http_code" != "200" ] || [ ! -s "$temp_file" ]; then
+            rm -f "$temp_file"
+            return 1
+        fi
+    elif command -v wget &> /dev/null; then
+        if ! wget -q --timeout=10 --tries=1 "$file_url" -O "$temp_file" 2>/dev/null || [ ! -s "$temp_file" ]; then
+            rm -f "$temp_file"
+            return 1
+        fi
+    else
+        return 1
+    fi
+
+    if validate_downloaded_file "$temp_file" "$file_type"; then
+        mv "$temp_file" "$dest_file"
+        return 0
+    fi
+
+    rm -f "$temp_file"
+    return 1
 }
 
 # Validate downloaded file content
@@ -150,32 +183,23 @@ set_language() {
          
          # Use download_with_mirrors for reliable download
          if ! download_with_mirrors "$lang_url" "$lang_file" "lang"; then
-             # Fallback: try direct download if mirrors fail
-             if command -v curl &> /dev/null; then
-                 curl -sL "$lang_url" -o "$lang_file" 2>/dev/null
-             elif command -v wget &> /dev/null; then
-                 wget -q "$lang_url" -O "$lang_file" 2>/dev/null
-             fi
+             download_direct_with_validation "$lang_url" "$lang_file" "lang"
          fi
      fi
 
-     if [ -f "$lang_file" ]; then
+     if [ -f "$lang_file" ] && validate_downloaded_file "$lang_file" "lang"; then
          source "$lang_file"
      else
+         rm -f "$lang_file"
          # Emergency fallback: download English from mirrors
          local en_url="${LANG_BASE_URL}/en.sh"
          local temp_en_file="${DIR_prosekov}lang/en_temp.sh"
          
-         if download_with_mirrors "$en_url" "$temp_en_file" "lang"; then
+         if download_with_mirrors "$en_url" "$temp_en_file" "lang" || download_direct_with_validation "$en_url" "$temp_en_file" "lang"; then
              source "$temp_en_file"
              mv "$temp_en_file" "${DIR_prosekov}lang/en.sh"
          else
-             # Last resort: direct download
-             if command -v curl &> /dev/null; then
-                 source <(curl -sL "$en_url" 2>/dev/null)
-             elif command -v wget &> /dev/null; then
-                 source <(wget -qO- "$en_url" 2>/dev/null)
-             fi
+             error "Failed to load language file: ${lang}.sh"
          fi
      fi
 }
@@ -300,12 +324,12 @@ update_prosekov_reverse() {
         fi
     done
 
-    local api_file="${DIR_prosekov}api/prosekov_api.sh"
+    local api_file="${DIR_prosekov}api/remnawave_api.sh"
     if [ -f "$api_file" ]; then
-        if load_module "prosekov_api" "api" "true"; then
-            printf "${COLOR_GREEN}${LANG[LANG_FILE_UPDATED]}${COLOR_RESET}\n" "prosekov_api.sh"
+        if load_module "remnawave_api" "api" "true"; then
+            printf "${COLOR_GREEN}${LANG[LANG_FILE_UPDATED]}${COLOR_RESET}\n" "remnawave_api.sh"
         else
-            printf "${COLOR_RED}${LANG[LANG_FILE_UPDATE_FAILED]}${COLOR_RESET}\n" "prosekov_api.sh"
+            printf "${COLOR_RED}${LANG[LANG_FILE_UPDATE_FAILED]}${COLOR_RESET}\n" "remnawave_api.sh"
         fi
     fi
 
@@ -313,8 +337,8 @@ update_prosekov_reverse() {
 
     local temp_script="${DIR_prosekov}prosekov_reverse.tmp"
     
-    # Use download_with_mirrors for reliable script download
-    if download_with_mirrors "$SCRIPT_URL" "$temp_script" "script"; then
+    # Use validated downloads to avoid saving 404 pages as scripts
+    if download_with_mirrors "$SCRIPT_URL" "$temp_script" "script" || download_direct_with_validation "$SCRIPT_URL" "$temp_script" "script"; then
         local downloaded_version=$(grep -m 1 "SCRIPT_VERSION=" "$temp_script" | sed -E 's/.*SCRIPT_VERSION="([^"]+)".*/\1/')
         if [ "$downloaded_version" != "$remote_version" ]; then
             echo -e "${COLOR_RED}${LANG[UPDATE_FAILED]}${COLOR_RESET}"
@@ -341,35 +365,6 @@ update_prosekov_reverse() {
         echo -e "${COLOR_YELLOW}${LANG[RELAUNCH_CMD]}${COLOR_GREEN} prosekov_reverse${COLOR_RESET}"
         exit 0
     else
-        # Fallback: try direct download with wget
-        if wget -q -O "$temp_script" "$SCRIPT_URL" 2>/dev/null; then
-            local downloaded_version=$(grep -m 1 "SCRIPT_VERSION=" "$temp_script" | sed -E 's/.*SCRIPT_VERSION="([^"]+)".*/\1/')
-            if [ "$downloaded_version" != "$remote_version" ]; then
-                echo -e "${COLOR_RED}${LANG[UPDATE_FAILED]}${COLOR_RESET}"
-                rm -f "$temp_script"
-                return 1
-            fi
-
-            if [ -f "$update_script" ]; then
-                rm -f "$update_script"
-            fi
-            mv "$temp_script" "$update_script"
-            chmod +x "$update_script"
-
-            if [ -e "$bin_link" ]; then
-                rm -f "$bin_link"
-            fi
-            ln -s "$update_script" "$bin_link"
-
-            hash -r
-
-            printf "${COLOR_GREEN}${LANG[UPDATE_SUCCESS]}${COLOR_RESET}\n" "$remote_version"
-            echo -e ""
-            echo -e "${COLOR_YELLOW}${LANG[RESTART_REQUIRED]}${COLOR_RESET}"
-            echo -e "${COLOR_YELLOW}${LANG[RELAUNCH_CMD]}${COLOR_GREEN} prosekov_reverse${COLOR_RESET}"
-            exit 0
-        fi
-        
         echo -e "${COLOR_RED}${LANG[UPDATE_FAILED]}${COLOR_RESET}"
         rm -f "$temp_script"
         return 1
@@ -446,12 +441,10 @@ install_script_if_missing() {
     if [ ! -f "${DIR_prosekov}prosekov_reverse" ] || [ ! -f "/usr/local/bin/prosekov_reverse" ]; then
         mkdir -p "${DIR_prosekov}"
         
-        # Use download_with_mirrors for reliable download
-        if ! download_with_mirrors "$SCRIPT_URL" "${DIR_prosekov}prosekov_reverse" "script"; then
-            # Fallback: try direct download
-            if ! wget -q -O "${DIR_prosekov}prosekov_reverse" "$SCRIPT_URL" 2>/dev/null; then
-                exit 1
-            fi
+        # Use validated downloads to avoid saving 404 pages as scripts
+        if ! download_with_mirrors "$SCRIPT_URL" "${DIR_prosekov}prosekov_reverse" "script" && \
+           ! download_direct_with_validation "$SCRIPT_URL" "${DIR_prosekov}prosekov_reverse" "script"; then
+            exit 1
         fi
         
         chmod +x "${DIR_prosekov}prosekov_reverse"
@@ -1352,18 +1345,6 @@ spinner() {
   done
 
   printf "\r\033[K" > /dev/tty
-}
-
-#Extensions by legiz
-show_custom_legiz_menu() {
-    echo -e ""
-    echo -e "${COLOR_GREEN}${LANG[MENU_5]}${COLOR_RESET}"
-    echo -e ""
-    echo -e "${COLOR_YELLOW}1. ${LANG[SELECT_SUB_PAGE_CUSTOM1]}${COLOR_RESET}"
-    echo -e "${COLOR_YELLOW}2. ${LANG[CUSTOM_APP_LIST_MENU]}${COLOR_RESET}"
-    echo -e ""
-    echo -e "${COLOR_YELLOW}0. ${LANG[EXIT]}${COLOR_RESET}"
-    echo -e ""
 }
 
 install_packages() {
@@ -2268,7 +2249,7 @@ load_module() {
     local module_name="$1"
     local module_type="${2:-modules}"
     local module_file="${DIR_prosekov}${module_type}/${module_name}.sh"
-    local module_url="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/src/${module_type}/${module_name}.sh"
+    local module_url="${RAW_BASE_URL}/src/${module_type}/${module_name}.sh"
     local force_update="${3:-false}"
 
     if [ "$force_update" = "true" ] || [ ! -f "$module_file" ]; then
@@ -2279,35 +2260,14 @@ load_module() {
             cp "$module_file" "$backup_file"
         fi
 
-        # Use download_with_mirrors for reliable download
-        if download_with_mirrors "$module_url" "$module_file" "module"; then
+        # Use validated downloads to avoid saving 404 pages as modules
+        if download_with_mirrors "$module_url" "$module_file" "module" || download_direct_with_validation "$module_url" "$module_file" "module"; then
             rm -f "$backup_file"
         else
-            # Fallback: try direct download if mirrors fail
-            if command -v curl &> /dev/null; then
-                local http_code
-                http_code=$(curl -sL -w "%{http_code}" "$module_url" -o "$module_file" 2>/dev/null)
-                if [ "$http_code" != "200" ] || [ ! -s "$module_file" ]; then
-                    if [ -f "$backup_file" ]; then
-                        mv "$backup_file" "$module_file"
-                    fi
-                    return 1
-                fi
-            elif command -v wget &> /dev/null; then
-                wget -q "$module_url" -O "$module_file" 2>/dev/null
-                if [ ! -s "$module_file" ]; then
-                    if [ -f "$backup_file" ]; then
-                        mv "$backup_file" "$module_file"
-                    fi
-                    return 1
-                fi
-            else
-                if [ -f "$backup_file" ]; then
-                    mv "$backup_file" "$module_file"
-                fi
-                return 1
+            if [ -f "$backup_file" ]; then
+                mv "$backup_file" "$module_file"
             fi
-            rm -f "$backup_file"
+            return 1
         fi
     fi
 
@@ -2326,7 +2286,7 @@ load_install_panel_module() { load_module "install_panel" "nginx" "${1:-false}";
 load_install_node_module() { load_module "install_node" "nginx" "${1:-false}"; }
 load_add_node_module() { load_module "add_node" "modules" "${1:-false}"; }
 load_manage_panel_module() { load_module "manage_panel" "modules" "${1:-false}"; }
-load_api_module() { load_module "prosekov_api" "api" "${1:-false}"; }
+load_api_module() { load_module "remnawave_api" "api" "${1:-false}"; }
 load_caddy_module() { load_module "install_panel_node" "caddy" "${1:-false}"; }
 load_caddy_panel_module() { load_module "install_panel" "caddy" "${1:-false}"; }
 load_caddy_node_module() { load_module "install_node" "caddy" "${1:-false}"; }
