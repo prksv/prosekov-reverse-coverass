@@ -7,16 +7,16 @@ import { Image } from 'astro:assets';
 import darkBanner from '../../../assets/banner.webp';
 import lightBanner from '../../../assets/banner-black.webp';
 
-<p align="center"><a href="https://github.com/eGamesAPI/remnawave-reverse-proxy">
-    <img src={lightBanner.src} alt="Remnawave Reverse Proxy" class="light-banner" />
-    <img src={darkBanner.src} alt="Remnawave Reverse Proxy" class="dark-banner" />
+<p align="center"><a href="https://github.com/eGamesAPI/prosekov-reverse-proxy">
+    <img src={lightBanner.src} alt="prosekov Reverse Proxy" class="light-banner" />
+    <img src={darkBanner.src} alt="prosekov Reverse Proxy" class="dark-banner" />
 </a></p>
 
 :::danger[Warning]
 THIS REPOSITORY IS AN EDUCATIONAL EXAMPLE FOR LEARNING NGINX, REVERSE PROXY AND NETWORK SECURITY BASICS. THIS SCRIPT DEMONSTRATES NGINX CONFIGURATION AS A REVERSE PROXY. NOT FOR PRODUCTION USE! IF YOU DON'T UNDERSTAND HOW THE CONTROL PANEL WORKS - THAT'S YOUR PROBLEM, NOT THE SCRIPT AUTHOR'S. USE AT YOUR OWN RISK!
 :::
 
-This script is designed to streamline the setup of a reverse proxy server using NGINX and Xray, as well as to automate the installation of the Remnawave control panel and node. In this configuration, Xray operates directly on port 443, forwarding traffic through a socket that NGINX listens to. This approach minimizes unnecessary TCP overhead, delivering improved performance and connection reliability.
+This script is designed to streamline the setup of a reverse proxy server using NGINX and prskv, as well as to automate the installation of the prosekov control panel and node. In this configuration, prskv operates directly on port 443, forwarding traffic through a socket that NGINX listens to. This approach minimizes unnecessary TCP overhead, delivering improved performance and connection reliability.
 
 :::note[Important]
 Supports Debian and Ubuntu. The script has been tested in a KVM virtualization environment. For proper operation, you will need your own domain. It is recommended to run it with root privileges on a freshly installed system.
@@ -27,12 +27,12 @@ Supports Debian and Ubuntu. The script has been tested in a KVM virtualization e
 The script supports flexible deployment configurations:
 
 **1. Single Server Mode**
-- Control panel and XRAY node installed on one machine
+- Control panel and prskv node installed on one machine
 - Suitable for compact installations with moderate traffic
 
 **2. Distributed Mode**
-- **Panel Server**: Management center without XRAY node
-- **Node Server**: Hosts XRAY node with SelfSteal stub for VLESS REALITY
+- **Panel Server**: Management center without prskv node
+- **Node Server**: Hosts prskv node with SelfSteal stub for VLESS REALITY
 
 ## Security Features
 
@@ -74,7 +74,7 @@ The panel remains invisible without the correct authentication parameter.
 - Compatibility with major proxy clients
 
 ### NGINX Integration
-- Optimized reverse proxy setup with XRAY
+- Optimized reverse proxy setup with prskv
 - Unix socket communication for reduced overhead
 
 ### Security Implementation
@@ -86,7 +86,7 @@ The panel remains invisible without the correct authentication parameter.
 
 ## Issues
 
-Found an issue? Let us know by [creating an issue](https://github.com/eGamesAPI/remnawave-reverse-proxy/issues/new/choose) on [repository](https://github.com/eGamesAPI/remnawave-reverse-proxy/) page or discuss it in [Telegram chat](https://t.me/remnawave_reverse).
+Found an issue? Let us know by [creating an issue](https://github.com/eGamesAPI/prosekov-reverse-proxy/issues/new/choose) on [repository](https://github.com/eGamesAPI/prosekov-reverse-proxy/) page or discuss it in [Telegram chat](https://t.me/prosekov_reverse).
 
 ## Donations
 

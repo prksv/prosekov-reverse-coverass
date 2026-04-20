@@ -8,11 +8,11 @@ Prometheus metrics are available on port 3001 with basic HTTP authentication:
 
 ```yaml
 scrape_configs:
-  - job_name: 'remnawave'
+  - job_name: 'prosekov'
     scheme: http
     metrics_path: /metrics
     static_configs:
-      - targets: ['remnawave:3001']
+      - targets: ['prosekov:3001']
     basic_auth:
       username: admin
       password: change_me
@@ -36,3 +36,4 @@ Access to Prometheus metrics is also protected by a cookie system, which means:
 | `METRICS_PASS` | Metrics password | change_me |
 | `JWT_AUTH_SECRET` | JWT auth secret | change_me |
 | `JWT_API_TOKENS_SECRET` | API tokens secret | change_me |
+

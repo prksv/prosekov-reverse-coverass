@@ -5,7 +5,7 @@ install_panel_node_caddy() {
     # Load selfsteal templates module
     load_selfsteal_templates_module
 
-    mkdir -p /opt/remnawave && cd /opt/remnawave
+    mkdir -p /opt/prosekov && cd /opt/prosekov
 
     reading "${LANG[ENTER_PANEL_DOMAIN]}" PANEL_DOMAIN
     check_domain "$PANEL_DOMAIN" true true
@@ -62,7 +62,7 @@ API_INSTANCES=1
 
 ### DATABASE ###
 # FORMAT: postgresql://{user}:{password}@{host}:{port}/{database}
-DATABASE_URL="postgresql://postgres:postgres@remnawave-db:5432/postgres"
+DATABASE_URL="postgresql://postgres:postgres@prosekov-db:5432/postgres"
 
 ### REDIS ###
 REDIS_SOCKET=/var/run/valkey/valkey.sock
@@ -105,7 +105,7 @@ FRONT_END_DOMAIN=$PANEL_DOMAIN
 ### Review documentation: https://remna.st/docs/install/environment-variables#domains
 SUB_PUBLIC_DOMAIN=$SUB_DOMAIN
 
-### If CUSTOM_SUB_PREFIX is set in @remnawave/subscription-page, append the same path to SUB_PUBLIC_DOMAIN. Example: SUB_PUBLIC_DOMAIN=sub-page.example.com/sub ###
+### If CUSTOM_SUB_PREFIX is set in @prosekov/subscription-page, append the same path to SUB_PUBLIC_DOMAIN. Example: SUB_PUBLIC_DOMAIN=sub-page.example.com/sub ###
 
 ### SWAGGER ###
 SWAGGER_PATH=/docs
@@ -160,7 +160,7 @@ x-common: &common
 
 x-networks: &networks
   networks:
-    - remnawave-network
+    - prosekov-network
 
 x-logging: &logging
   logging:
@@ -173,10 +173,10 @@ x-env: &env
   env_file: .env
 
 services:
-  remnawave-db:
+  prosekov-db:
     image: postgres:18.3
-    container_name: 'remnawave-db'
-    hostname: remnawave-db
+    container_name: 'prosekov-db'
+    hostname: prosekov-db
     <<: [*common, *logging, *env, *networks]
     environment:
       - POSTGRES_USER=\${POSTGRES_USER}
@@ -186,17 +186,17 @@ services:
     ports:
       - '127.0.0.1:6767:5432'
     volumes:
-      - remnawave-db-data:/var/lib/postgresql
+      - prosekov-db-data:/var/lib/postgresql
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U \$\${POSTGRES_USER} -d \$\${POSTGRES_DB}']
       interval: 3s
       timeout: 10s
       retries: 3
 
-  remnawave:
-    image: remnawave/backend:2
-    container_name: remnawave
-    hostname: remnawave
+  prosekov:
+    image: prosekov/backend:2
+    container_name: prosekov
+    hostname: prosekov
     <<: [*common, *logging, *env, *networks]
     volumes:
       - valkey-socket:/var/run/valkey
@@ -210,15 +210,15 @@ services:
       retries: 3
       start_period: 30s
     depends_on:
-      remnawave-db:
+      prosekov-db:
         condition: service_healthy
-      remnawave-redis:
+      prosekov-redis:
         condition: service_healthy
 
-  remnawave-redis:
+  prosekov-redis:
     image: valkey/valkey:9.0.3-alpine
-    container_name: remnawave-redis
-    hostname: remnawave-redis
+    container_name: prosekov-redis
+    hostname: prosekov-redis
     <<: [*common, *logging, *networks]
     volumes:
       - valkey-socket:/var/run/valkey
@@ -237,10 +237,10 @@ services:
       timeout: 10s
       retries: 3
 
-  remnawave-caddy:
+  prosekov-caddy:
       image: caddy:2.11.2
-      container_name: remnawave-caddy
-      hostname: remnawave-caddy
+      container_name: prosekov-caddy
+      hostname: prosekov-caddy
       <<: [*common, *logging]
       network_mode: host
       volumes:
@@ -263,39 +263,39 @@ services:
           retries: 15
           start_period: 5s
 
-  remnawave-subscription-page:
-    image: remnawave/subscription-page:latest
-    container_name: remnawave-subscription-page
-    hostname: remnawave-subscription-page
+  prosekov-subscription-page:
+    image: prosekov/subscription-page:latest
+    container_name: prosekov-subscription-page
+    hostname: prosekov-subscription-page
     <<: [*common, *logging, *networks]
     environment:
-      - REMNAWAVE_PANEL_URL=http://remnawave:3000
+      - prosekov_PANEL_URL=http://prosekov:3000
       - APP_PORT=3010
-      - REMNAWAVE_API_TOKEN=\$api_token
+      - prosekov_API_TOKEN=\$api_token
     ports:
       - '127.0.0.1:3010:3010'
     depends_on:
-      remnawave:
+      prosekov:
         condition: service_healthy
 
   remnanode:
-    image: remnawave/node:latest
+    image: prosekov/node:latest
     container_name: remnanode
     hostname: remnanode
     <<: [*common, *logging]
     depends_on:
-      remnawave:
+      prosekov:
         condition: service_healthy
     network_mode: host
     environment:
       - NODE_PORT=2222
-      - SECRET_KEY="PUBLIC KEY FROM REMNAWAVE-PANEL"
+      - SECRET_KEY="PUBLIC KEY FROM prosekov-PANEL"
     volumes:
       - /dev/shm:/dev/shm:rw
 
 networks:
-  remnawave-network:
-    name: remnawave-network
+  prosekov-network:
+    name: prosekov-network
     driver: bridge
     ipam:
       config:
@@ -303,10 +303,10 @@ networks:
     external: false
 
 volumes:
-  remnawave-db-data:
+  prosekov-db-data:
     driver: local
     external: false
-    name: remnawave-db-data
+    name: prosekov-db-data
   valkey-socket:
     name: valkey-socket
     driver: local
@@ -317,7 +317,7 @@ volumes:
     external: false
 EOL
 
-    cat > /opt/remnawave/Caddyfile <<EOL
+    cat > /opt/prosekov/Caddyfile <<EOL
 {
     admin off
     servers {
@@ -422,19 +422,19 @@ installation_panel_node_caddy() {
 	
     echo -e "${COLOR_YELLOW}${LANG[STARTING_PANEL_NODE]}${COLOR_RESET}"
     sleep 1
-    cd /opt/remnawave
+    cd /opt/prosekov
     ufw allow 80/tcp comment 'HTTP' > /dev/null 2>&1
     docker compose up -d > /dev/null 2>&1 &
 
     spinner $! "${LANG[WAITING]}"
 
-    remnawave_network_subnet=172.30.0.0/16
-    ufw allow from "$remnawave_network_subnet" to any port 2222 proto tcp > /dev/null 2>&1
+    prosekov_network_subnet=172.30.0.0/16
+    ufw allow from "$prosekov_network_subnet" to any port 2222 proto tcp > /dev/null 2>&1
 
     local domain_url="127.0.0.1:3000"
-    local target_dir="/opt/remnawave"
+    local target_dir="/opt/prosekov"
 
-    echo -e "${COLOR_YELLOW}${LANG[REGISTERING_REMNAWAVE]}${COLOR_RESET}"
+    echo -e "${COLOR_YELLOW}${LANG[REGISTERING_prosekov]}${COLOR_RESET}"
     sleep 20
 
     echo -e "${COLOR_YELLOW}${LANG[CHECK_CONTAINERS]}${COLOR_RESET}"
@@ -452,8 +452,8 @@ installation_panel_node_caddy() {
         sleep 60
     done
 
-    # Register Remnawave
-    local token=$(register_remnawave "$domain_url" "$SUPERADMIN_USERNAME" "$SUPERADMIN_PASSWORD")
+    # Register prosekov
+    local token=$(register_prosekov "$domain_url" "$SUPERADMIN_USERNAME" "$SUPERADMIN_PASSWORD")
     echo -e "${COLOR_GREEN}${LANG[REGISTRATION_SUCCESS]}${COLOR_RESET}"
 
     # Get public key
@@ -461,10 +461,10 @@ installation_panel_node_caddy() {
     sleep 1
     get_public_key "$domain_url" "$token" "$target_dir"
 
-    # Generate Xray keys
+    # Generate prskv keys
     echo -e "${COLOR_YELLOW}${LANG[GENERATE_KEYS]}${COLOR_RESET}"
     sleep 1
-    local private_key=$(generate_xray_keys "$domain_url" "$token")
+    local private_key=$(generate_prskv_keys "$domain_url" "$token")
     printf "${COLOR_GREEN}${LANG[GENERATE_KEYS_SUCCESS]}${COLOR_RESET}\n"
 
     # Delete default config profile
@@ -495,8 +495,8 @@ installation_panel_node_caddy() {
     echo -e "${COLOR_YELLOW}${LANG[CREATING_API_TOKEN]}${COLOR_RESET}"
     create_api_token "$domain_url" "$token" "$target_dir"
 
-    # Stop and start Remnawave
-    echo -e "${COLOR_YELLOW}${LANG[STOPPING_REMNAWAVE]}${COLOR_RESET}"
+    # Stop and start prosekov
+    echo -e "${COLOR_YELLOW}${LANG[STOPPING_prosekov]}${COLOR_RESET}"
     sleep 1
     docker compose down > /dev/null 2>&1 &
     spinner $! "${LANG[WAITING]}"
@@ -519,7 +519,7 @@ installation_panel_node_caddy() {
     echo -e "${COLOR_YELLOW}${LANG[PASSWORD]} ${COLOR_WHITE}$SUPERADMIN_PASSWORD${COLOR_RESET}"
     echo -e "${COLOR_YELLOW}-------------------------------------------------${COLOR_RESET}"
     echo -e "${COLOR_YELLOW}${LANG[RELAUNCH_CMD]}${COLOR_RESET}"
-    echo -e "${COLOR_GREEN}remnawave_reverse${COLOR_RESET}"
+    echo -e "${COLOR_GREEN}prosekov_reverse${COLOR_RESET}"
     echo -e "${COLOR_YELLOW}=================================================${COLOR_RESET}"
 
     randomhtml

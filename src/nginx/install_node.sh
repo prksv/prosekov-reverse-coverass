@@ -69,10 +69,10 @@ x-logging: &logging
       max-file: 5
 
 services:
-  remnawave-nginx:
+  prosekov-nginx:
     image: nginx:1.28
-    container_name: remnawave-nginx
-    hostname: remnawave-nginx
+    container_name: prosekov-nginx
+    hostname: prosekov-nginx
     <<: [*common, *logging]
     network_mode: host
     volumes:
@@ -114,7 +114,7 @@ installation_node() {
     command: sh -c 'rm -f /dev/shm/nginx.sock && exec nginx -g "daemon off;"'
 
   remnanode:
-    image: remnawave/node:latest
+    image: prosekov/node:latest
     container_name: remnanode
     hostname: remnanode
     <<: [*common, *logging]
@@ -201,3 +201,4 @@ EOL
         ((attempt++))
     done
 }
+

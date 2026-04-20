@@ -25,7 +25,7 @@ Cert Warden solves the problem of automating certificate management in complex i
 ## Installation and configuration of Cert Warden
 
 :::danger[Important]
-We will install **Cert Warden** on the **Remnawave** panel server, but you can install it on any other server.
+We will install **Cert Warden** on the **prosekov** panel server, but you can install it on any other server.
 :::
 
 :::danger[Important]
@@ -53,7 +53,7 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
         volumes:
           - ./certwarden-data:/app/data
         networks:
-          - remnawave-network
+          - prosekov-network
         logging:
           driver: 'json-file'
           options:
@@ -61,8 +61,8 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
             max-file: '5'
 
     networks:
-      remnawave-network:
-        name: remnawave-network
+      prosekov-network:
+        name: prosekov-network
         driver: bridge
         external: true
     ```
@@ -73,10 +73,10 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
     cd /opt/certwarden && docker compose up -d && docker compose logs -f
     ```
 
-3. Add Cert Warden to `nginx.conf` panel Remnawave
+3. Add Cert Warden to `nginx.conf` panel prosekov
 
     ```bash
-    cd /opt/remnawave && nano nginx.conf
+    cd /opt/prosekov && nano nginx.conf
     ```
 
     Add upstream section:
@@ -112,7 +112,7 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
 4. Restart nginx:
 
     ```bash
-    cd /opt/remnawave && docker compose down remnawave-nginx && docker compose up -d remnawave-nginx
+    cd /opt/prosekov && docker compose down prosekov-nginx && docker compose up -d prosekov-nginx
     ```
 
 5. Open your browser and go to the link
@@ -129,7 +129,7 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
 
     <div style={{ display: 'flex', justifyContent: 'center' }}>
       <img 
-        src="https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_login.png" 
+        src="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_login.png" 
         alt="Cert Warden login" 
         style={{ maxWidth: '60%' }} 
       />
@@ -137,7 +137,7 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
 
 7. We will be redirected to the main page
 
-    ![Cert Warden dashboard](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_dashboard.png)
+    ![Cert Warden dashboard](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_dashboard.png)
 
 8. Go to the `Settings` section and change our current password
 
@@ -159,7 +159,7 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
       
     <div style={{ display: 'flex', justifyContent: 'center' }}>
       <img 
-        src="https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_new_challenge_provider.png" 
+        src="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_new_challenge_provider.png" 
         alt="Cert Warden New Challenge Provider" 
         style={{ maxWidth: '60%' }} 
       />
@@ -189,7 +189,7 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
 
     <div style={{ display: 'flex', justifyContent: 'center' }}>
       <img 
-        src="https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_private_key.png" 
+        src="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_private_key.png" 
         alt="Cert Warden New Private Key" 
         style={{ maxWidth: '60%' }} 
       />
@@ -221,7 +221,7 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
 
     <div style={{ display: 'flex', justifyContent: 'center' }}>
       <img 
-        src="https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_acme_accounts.png" 
+        src="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_acme_accounts.png" 
         alt="Cert Warden New ACME Account" 
         style={{ maxWidth: '60%' }} 
       />
@@ -253,7 +253,7 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
 
     <div style={{ display: 'flex', justifyContent: 'center' }}>
       <img 
-        src="https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_certificates.png" 
+        src="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_certificates.png" 
         alt="Cert Warden New Certificate" 
         style={{ maxWidth: '60%' }} 
       />
@@ -261,7 +261,7 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
 
 8. A window with ACME Orders will pop up
 
-      ![Cert Warden ACME Orders](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_acme_orders.png)
+      ![Cert Warden ACME Orders](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_acme_orders.png)
 
 9. Click on the `PLACE NEW ORDER` button
 
@@ -269,7 +269,7 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
 
 11. Go to the `Dashboard` section and see that the certificate is received and how many days are left until the expiration date
 
-      ![Cert Warden Dashboard](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_dashboard_certificate.png) 
+      ![Cert Warden Dashboard](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_dashboard_certificate.png) 
 
 </Steps>
 
@@ -282,7 +282,7 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
 - Docker container restart: If certificates are updated, the client can restart specified Docker containers to pick up the new certificates.
 
 
-## Certwarden Client Installation and Configuration on Remnawave Panel Server
+## Certwarden Client Installation and Configuration on prosekov Panel Server
 
 <Steps>
 
@@ -310,7 +310,7 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
             CW_CLIENT_FILE_UPDATE_TIME_START: "02:00"
             CW_CLIENT_FILE_UPDATE_TIME_END: "03:00"
             CW_CLIENT_FILE_UPDATE_DAYS_OF_WEEK: "Mon Tue Wed Thu Fri Sat Sun"
-            CW_CLIENT_RESTART_DOCKER_CONTAINER0: "remnawave-nginx"
+            CW_CLIENT_RESTART_DOCKER_CONTAINER0: "prosekov-nginx"
             CW_CLIENT_AES_KEY_BASE64: "pLZEc_QvSka8syfQtuTfArblalMKU6C6Ke1uIji0E5g"
             CW_CLIENT_SERVER_ADDRESS: "https://certwarden.example.com"
             CW_CLIENT_KEY_NAME: "example.com"
@@ -321,7 +321,7 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
             CW_CLIENT_KEY_PEM_FILENAME: "privkey.pem"
             CW_CLIENT_CERTCHAIN_PEM_FILENAME: "fullchain.pem"
           networks:
-            - remnawave-network
+            - prosekov-network
           logging:
             driver: 'json-file'
             options:
@@ -329,8 +329,8 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
               max-file: '5'
 
     networks:
-        remnawave-network:
-          name: remnawave-network
+        prosekov-network:
+          name: prosekov-network
           driver: bridge
           external: true
     ```
@@ -339,7 +339,7 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
 
     <div style={{ display: 'flex', justifyContent: 'center' }}>
       <img 
-        src="https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_aes_key.png" 
+        src="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_aes_key.png" 
         alt="Cert Warden AES Key" 
         style={{ maxWidth: '50%' }} 
       />
@@ -363,10 +363,10 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
 
 9. In the `/opt/certwardenclient/certs` folder, the `fullchain.pem` and `privkey.pem` files should appear
 
-10. Now we can mount them in our docker-compose.yml in section `remnawave-nginx`
+10. Now we can mount them in our docker-compose.yml in section `prosekov-nginx`
 
     ```bash
-    cd /opt/remnawave && nano docker-compose.yml
+    cd /opt/prosekov && nano docker-compose.yml
     ```
 
     Add to volumes, do not forget to specify your domain:
@@ -380,14 +380,14 @@ We will use the **dns-01 Cloudflare** method, but you can use other methods.
 11. Restart nginx
 
     ```bash
-    cd /opt/remnawave && docker compose down remnawave-nginx && docker compose up -d remnawave-nginx
+    cd /opt/prosekov && docker compose down prosekov-nginx && docker compose up -d prosekov-nginx
     ```
 </Steps>
 
-## Certwarden Client Installation and Configuration on Remnawave Node Server
+## Certwarden Client Installation and Configuration on prosekov Node Server
 
 :::note
-Analogously, it is installed on node remnawave servers that will receive certificates
+Analogously, it is installed on node prosekov servers that will receive certificates
 :::
 
 <Steps>
@@ -416,7 +416,7 @@ Analogously, it is installed on node remnawave servers that will receive certifi
             CW_CLIENT_FILE_UPDATE_TIME_START: "02:00"
             CW_CLIENT_FILE_UPDATE_TIME_END: "03:00"
             CW_CLIENT_FILE_UPDATE_DAYS_OF_WEEK: "Mon Tue Wed Thu Fri Sat Sun"
-            CW_CLIENT_RESTART_DOCKER_CONTAINER0: "remnawave-nginx"
+            CW_CLIENT_RESTART_DOCKER_CONTAINER0: "prosekov-nginx"
             CW_CLIENT_AES_KEY_BASE64: "pLZEc_QvSka8syfQtuTfArblalMKU6C6Ke1uIji0E5g"
             CW_CLIENT_SERVER_ADDRESS: "https://certwarden.example.com"
             CW_CLIENT_KEY_NAME: "example.com"
@@ -437,7 +437,7 @@ Analogously, it is installed on node remnawave servers that will receive certifi
 
     <div style={{ display: 'flex', justifyContent: 'center' }}>
       <img 
-        src="https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_aes_key.png" 
+        src="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_aes_key.png" 
         alt="Cert Warden AES Key" 
         style={{ maxWidth: '50%' }} 
       />
@@ -461,10 +461,10 @@ Analogously, it is installed on node remnawave servers that will receive certifi
 
 9. In the `/opt/certwardenclient/certs` folder, the `fullchain.pem` and `privkey.pem` files should appear
 
-10. Now we can mount them in our docker-compose.yml in section `remnawave-nginx`
+10. Now we can mount them in our docker-compose.yml in section `prosekov-nginx`
 
     ```bash
-    cd /opt/remnawave && nano docker-compose.yml
+    cd /opt/prosekov && nano docker-compose.yml
     ```
 
     Add to volumes, do not forget to specify your domain:
@@ -478,7 +478,7 @@ Analogously, it is installed on node remnawave servers that will receive certifi
 11. Restart nginx
 
     ```bash
-    cd /opt/remnawave && docker compose down remnawave-nginx && docker compose up -d remnawave-nginx
+    cd /opt/prosekov && docker compose down prosekov-nginx && docker compose up -d prosekov-nginx
     ```
 </Steps>
 
@@ -494,7 +494,7 @@ If you want to close access to Certwarden with Netbird, follow these steps
 
 2. In the Cloudflare control panel for your domain certwarden.yourdomain.com, specify the IP address of the Cert Warden server in the Netbird network
 
-      ![Cert Warden Cloudflare](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_ip_netbird.png) 
+      ![Cert Warden Cloudflare](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_ip_netbird.png) 
 
 3. Now, to access the Cert Warden page, you will need to connect to your network on your computer through the [Netbird](https://docs.netbird.io/how-to/installation) application
 </Steps>

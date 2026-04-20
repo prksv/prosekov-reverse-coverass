@@ -25,7 +25,7 @@ Cert Warden решает задачу автоматизации управле�
 ## Установка и настройка Cert Warden
 
 :::danger[Важно]
-Устанавливать **Cert Warden** будем на сервер панели **Remnawave**, но вы можете установить его на любой другой сервер.
+Устанавливать **Cert Warden** будем на сервер панели **prosekov**, но вы можете установить его на любой другой сервер.
 :::
 
 :::danger[Важно]
@@ -53,7 +53,7 @@ Cert Warden решает задачу автоматизации управле�
         volumes:
           - ./certwarden-data:/app/data
         networks:
-          - remnawave-network
+          - prosekov-network
         logging:
           driver: 'json-file'
           options:
@@ -61,8 +61,8 @@ Cert Warden решает задачу автоматизации управле�
             max-file: '5'
 
     networks:
-      remnawave-network:
-        name: remnawave-network
+      prosekov-network:
+        name: prosekov-network
         driver: bridge
         external: true
     ```
@@ -73,10 +73,10 @@ Cert Warden решает задачу автоматизации управле�
     cd /opt/certwarden && docker compose up -d && docker compose logs -f
     ```
 
-3. Добавляем Cert Warden в `nginx.conf` панели Remnawave
+3. Добавляем Cert Warden в `nginx.conf` панели prosekov
 
     ```bash
-    cd /opt/remnawave && nano nginx.conf
+    cd /opt/prosekov && nano nginx.conf
     ```
 
     Добавляем секцию upstream:
@@ -112,7 +112,7 @@ Cert Warden решает задачу автоматизации управле�
 4. Перезапускаем nginx:
 
     ```bash
-    cd /opt/remnawave && docker compose down remnawave-nginx && docker compose up -d remnawave-nginx
+    cd /opt/prosekov && docker compose down prosekov-nginx && docker compose up -d prosekov-nginx
     ```
 
 5. Открываем браузер и переходим по ссылке
@@ -129,7 +129,7 @@ Cert Warden решает задачу автоматизации управле�
 
     <div style={{ display: 'flex', justifyContent: 'center' }}>
       <img 
-        src="https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_login.png" 
+        src="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_login.png" 
         alt="Cert Warden Login" 
         style={{ maxWidth: '50%' }} 
       />
@@ -137,7 +137,7 @@ Cert Warden решает задачу автоматизации управле�
 
 7. Попадём на главную страницу
 
-    ![Cert Warden dashboard](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_dashboard.png)
+    ![Cert Warden dashboard](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_dashboard.png)
 
 8. Переходим в раздел `Settings` и меняем наш текущий пароль
 
@@ -159,7 +159,7 @@ Cert Warden решает задачу автоматизации управле�
       
     <div style={{ display: 'flex', justifyContent: 'center' }}>
       <img 
-        src="https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_new_challenge_provider.png" 
+        src="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_new_challenge_provider.png" 
         alt="Cert Warden New Challenge Provider" 
         style={{ maxWidth: '60%' }} 
       />
@@ -189,7 +189,7 @@ Cert Warden решает задачу автоматизации управле�
 
     <div style={{ display: 'flex', justifyContent: 'center' }}>
       <img 
-        src="https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_private_key.png" 
+        src="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_private_key.png" 
         alt="Cert Warden New Private Key" 
         style={{ maxWidth: '60%' }} 
       />
@@ -221,7 +221,7 @@ Cert Warden решает задачу автоматизации управле�
 
     <div style={{ display: 'flex', justifyContent: 'center' }}>
       <img 
-        src="https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_acme_accounts.png" 
+        src="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_acme_accounts.png" 
         alt="Cert Warden New ACME Account" 
         style={{ maxWidth: '60%' }} 
       />
@@ -253,7 +253,7 @@ Cert Warden решает задачу автоматизации управле�
 
     <div style={{ display: 'flex', justifyContent: 'center' }}>
       <img 
-        src="https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_certificates.png" 
+        src="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_certificates.png" 
         alt="Cert Warden New Certificate" 
         style={{ maxWidth: '60%' }} 
       />
@@ -261,7 +261,7 @@ Cert Warden решает задачу автоматизации управле�
 
 8. Внизу появится окно ACME Orders
 
-      ![Cert Warden ACME Orders](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_acme_orders.png)
+      ![Cert Warden ACME Orders](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_acme_orders.png)
 
 9. Нажимаем на кнопку `PLACE NEW ORDER`
 
@@ -269,7 +269,7 @@ Cert Warden решает задачу автоматизации управле�
 
 11. Переходим в раздел `Dashboard` и видим, что сертификат получен и сколько дней осталось до окончания срока действия
 
-      ![Cert Warden Dashboard](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_dashboard_certificate.png) 
+      ![Cert Warden Dashboard](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_dashboard_certificate.png) 
 
 </Steps>
 
@@ -282,7 +282,7 @@ Cert Warden решает задачу автоматизации управле�
 - Перезапуск Docker-контейнеров: Если сертификаты обновлены, клиент может перезапустить указанные Docker-контейнеры, чтобы они подхватили новые сертификаты.
 
 
-## Установка и настройка Certwarden Client на сервере панели Remnawave
+## Установка и настройка Certwarden Client на сервере панели prosekov
 
 <Steps>
 
@@ -310,7 +310,7 @@ Cert Warden решает задачу автоматизации управле�
             CW_CLIENT_FILE_UPDATE_TIME_START: "02:00"
             CW_CLIENT_FILE_UPDATE_TIME_END: "03:00"
             CW_CLIENT_FILE_UPDATE_DAYS_OF_WEEK: "Mon Tue Wed Thu Fri Sat Sun"
-            CW_CLIENT_RESTART_DOCKER_CONTAINER0: "remnawave-nginx"
+            CW_CLIENT_RESTART_DOCKER_CONTAINER0: "prosekov-nginx"
             CW_CLIENT_AES_KEY_BASE64: "pLZEc_QvSka8syfQtuTfArblalMKU6C6Ke1uIji0E5g"
             CW_CLIENT_SERVER_ADDRESS: "https://certwarden.example.com"
             CW_CLIENT_KEY_NAME: "example.com"
@@ -321,7 +321,7 @@ Cert Warden решает задачу автоматизации управле�
             CW_CLIENT_KEY_PEM_FILENAME: "privkey.pem"
             CW_CLIENT_CERTCHAIN_PEM_FILENAME: "fullchain.pem"
           networks:
-            - remnawave-network
+            - prosekov-network
           logging:
             driver: 'json-file'
             options:
@@ -329,8 +329,8 @@ Cert Warden решает задачу автоматизации управле�
               max-file: '5'
 
     networks:
-        remnawave-network:
-          name: remnawave-network
+        prosekov-network:
+          name: prosekov-network
           driver: bridge
           external: true
     ```
@@ -339,7 +339,7 @@ Cert Warden решает задачу автоматизации управле�
 
     <div style={{ display: 'flex', justifyContent: 'center' }}>
       <img 
-        src="https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_aes_key.png" 
+        src="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_aes_key.png" 
         alt="Cert Warden AES Key" 
         style={{ maxWidth: '50%' }} 
       />
@@ -363,10 +363,10 @@ Cert Warden решает задачу автоматизации управле�
 
 9. В папке `/opt/certwardenclient/certs` должны появиться файлы `fullchain.pem` и `privkey.pem`
 
-10. Теперь мы можем их смонтировать в наш docker-compose.yml в секцию `remnawave-nginx`
+10. Теперь мы можем их смонтировать в наш docker-compose.yml в секцию `prosekov-nginx`
 
     ```bash
-    cd /opt/remnawave && nano docker-compose.yml
+    cd /opt/prosekov && nano docker-compose.yml
     ```
 
     Добавляем в volumes, не забудьте указать ваш домен:
@@ -380,11 +380,11 @@ Cert Warden решает задачу автоматизации управле�
 11. Перезапускаем nginx
 
     ```bash
-    cd /opt/remnawave && docker compose down remnawave-nginx && docker compose up -d remnawave-nginx
+    cd /opt/prosekov && docker compose down prosekov-nginx && docker compose up -d prosekov-nginx
     ```
 </Steps>
 
-## Установка и настройка Certwarden Client на сервере ноды Remnawave
+## Установка и настройка Certwarden Client на сервере ноды prosekov
 
 :::note
 Аналогично ставится и на другие ноды, которые будут получать сертификаты
@@ -416,7 +416,7 @@ Cert Warden решает задачу автоматизации управле�
             CW_CLIENT_FILE_UPDATE_TIME_START: "02:00"
             CW_CLIENT_FILE_UPDATE_TIME_END: "03:00"
             CW_CLIENT_FILE_UPDATE_DAYS_OF_WEEK: "Mon Tue Wed Thu Fri Sat Sun"
-            CW_CLIENT_RESTART_DOCKER_CONTAINER0: "remnawave-nginx"
+            CW_CLIENT_RESTART_DOCKER_CONTAINER0: "prosekov-nginx"
             CW_CLIENT_AES_KEY_BASE64: "pLZEc_QvSka8syfQtuTfArblalMKU6C6Ke1uIji0E5g"
             CW_CLIENT_SERVER_ADDRESS: "https://certwarden.example.com"
             CW_CLIENT_KEY_NAME: "example.com"
@@ -437,7 +437,7 @@ Cert Warden решает задачу автоматизации управле�
 
     <div style={{ display: 'flex', justifyContent: 'center' }}>
       <img 
-        src="https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_aes_key.png" 
+        src="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_aes_key.png" 
         alt="Cert Warden AES Key" 
         style={{ maxWidth: '50%' }} 
       />
@@ -461,10 +461,10 @@ Cert Warden решает задачу автоматизации управле�
 
 9. В папке `/opt/certwardenclient/certs` должны появиться файлы `fullchain.pem` и `privkey.pem`
 
-10. Теперь мы можем их смонтировать в наш docker-compose.yml в секцию `remnawave-nginx`
+10. Теперь мы можем их смонтировать в наш docker-compose.yml в секцию `prosekov-nginx`
 
     ```bash
-    cd /opt/remnawave && nano docker-compose.yml
+    cd /opt/prosekov && nano docker-compose.yml
     ```
 
     Добавляем в volumes, не забудьте указать ваш домен:
@@ -478,7 +478,7 @@ Cert Warden решает задачу автоматизации управле�
 11. Перезапускаем nginx
 
     ```bash
-    cd /opt/remnawave && docker compose down remnawave-nginx && docker compose up -d remnawave-nginx
+    cd /opt/prosekov && docker compose down prosekov-nginx && docker compose up -d prosekov-nginx
     ```
 </Steps>
 
@@ -494,7 +494,7 @@ Cert Warden решает задачу автоматизации управле�
 
 2. В панели управления Cloudflare для вашего домена certwarden.yourdomain.com указываем IP-адрес сервера Cert Warden в сети Netbird
 
-      ![Cert Warden Cloudflare](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_ip_netbird.png) 
+      ![Cert Warden Cloudflare](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/certwarden/certwarden_ip_netbird.png) 
 
 3. Теперь, чтобы попасть на страницу Cert Warden, нужно будет подключатся на своем компьютере к вашей сети через приложение [Netbird](https://docs.netbird.io/how-to/installation)
 </Steps>

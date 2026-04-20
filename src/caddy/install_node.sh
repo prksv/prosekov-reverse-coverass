@@ -67,8 +67,8 @@ x-logging: &logging
 services:
     caddy:
       image: caddy:2.11.2
-      container_name: caddy-remnawave
-      hostname: caddy-remnawave
+      container_name: caddy-prosekov
+      hostname: caddy-prosekov
       <<: [*common, *logging]
       network_mode: host
       volumes:
@@ -88,7 +88,7 @@ services:
           start_period: 5s
 
     remnanode:
-      image: remnawave/node:latest
+      image: prosekov/node:latest
       container_name: remnanode
       hostname: remnanode
       <<: [*common, *logging]

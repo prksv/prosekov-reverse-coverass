@@ -37,7 +37,7 @@ export default defineConfig({
 					]
 				})
 			],
-			title: 'Remnawave Reverse-Proxy',
+			title: 'prosekov Reverse-Proxy',
 			logo: {
 				src: './src/assets/logo.webp',
 			},
@@ -56,11 +56,11 @@ export default defineConfig({
 				},
 			},
 			editLink: {
-				baseUrl: "https://github.com/eGamesAPI/remnawave-reverse-proxy/edit/main/docs/",
+				baseUrl: "https://github.com/eGamesAPI/prosekov-reverse-proxy/edit/main/docs/",
 			},
 			social: [
-				{ icon: 'github', label: 'GitHub', href: 'https://github.com/eGamesAPI/remnawave-reverse-proxy/' },
-				{ icon: 'telegram', label: 'Telegram', href: 'https://t.me/remnawave_reverse' },
+				{ icon: 'github', label: 'GitHub', href: 'https://github.com/eGamesAPI/prosekov-reverse-proxy/' },
+				{ icon: 'telegram', label: 'Telegram', href: 'https://t.me/prosekov_reverse' },
 				{ icon: 'seti:zip', label: 'Used resources', href: '/contribution/resources' }
 			],
 			sidebar: [
@@ -81,7 +81,7 @@ export default defineConfig({
 					],
 				},
 				{
-					label: 'Configuration Remnawave', translations: { ru: 'Настройка Remnawave' },
+					label: 'Configuration prosekov', translations: { ru: 'Настройка prosekov' },
 					items: [
 						{ label: 'How to replace a domain', slug: 'configuration/how-to-replace-a-domain', translations: { ru: 'Как изменить домен' } },
 						{ label: 'Access to Prometheus metrics', slug: 'configuration/prometheus-metrics', translations: { ru: 'Доступ к метрикам Prometheus' } },
@@ -118,3 +118,4 @@ export default defineConfig({
 		}),
 	],
 });
+

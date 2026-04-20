@@ -10,7 +10,7 @@ Add the following to `nginx.conf` in the server block for the panel domain `serv
 ```
 location ^~ /api/ {
     proxy_http_version 1.1;
-    proxy_pass http://remnawave;
+    proxy_pass http://prosekov;
     proxy_set_header Host $host;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection $connection_upgrade;
@@ -55,7 +55,7 @@ COOKIES={"aEmFnBcC":"WbYWpixX"}
 
 ```python
 token = os.getenv("API_TOKEN", "")
-base_url = os.getenv("REMNAWAVE_BASE_URL", "")
+base_url = os.getenv("prosekov_BASE_URL", "")
 cookies = json.loads(os.getenv("COOKIES", "{}"))
 
 async def get_all_nodes():

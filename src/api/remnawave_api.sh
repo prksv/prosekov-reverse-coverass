@@ -1,5 +1,5 @@
 #!/bin/bash
-# Module: Remnawave API Functions
+# Module: prosekov API Functions
 
 make_api_request() {
     local method=$1
@@ -12,7 +12,7 @@ make_api_request() {
         -H "Content-Type: application/json"
         -H "X-Forwarded-For: ${url#http://}"
         -H "X-Forwarded-Proto: https"
-        -H "X-Remnawave-Client-Type: browser"
+        -H "X-prosekov-Client-Type: browser"
     )
 
     if [ -n "$data" ]; then
@@ -23,7 +23,7 @@ make_api_request() {
 }
 
 
-register_remnawave() {
+register_prosekov() {
     local domain_url=$1
     local username=$2
     local password=$3
@@ -42,7 +42,7 @@ register_remnawave() {
 }
 
 get_panel_token() {
-    TOKEN_FILE="${DIR_REMNAWAVE}/token"
+    TOKEN_FILE="${DIR_prosekov}/token"
     local domain_url="127.0.0.1:3000"
 
     local auth_status=$(make_api_request "GET" "http://${domain_url}/api/auth/status" "")
@@ -134,12 +134,12 @@ get_public_key() {
         echo -e "${COLOR_RED}${LANG[ERROR_EXTRACT_PUBLIC_KEY]}${COLOR_RESET}"
     fi
 
-    sed -i "s|SECRET_KEY=\"PUBLIC KEY FROM REMNAWAVE-PANEL\"|SECRET_KEY=\"$pubkey\"|g" "$target_dir/docker-compose.yml"
+    sed -i "s|SECRET_KEY=\"PUBLIC KEY FROM prosekov-PANEL\"|SECRET_KEY=\"$pubkey\"|g" "$target_dir/docker-compose.yml"
 
     echo -e "${COLOR_GREEN}${LANG[PUBLIC_KEY_SUCCESS]}${COLOR_RESET}"
 }
 
-generate_xray_keys() {
+generate_prskv_keys() {
     local domain_url=$1
     local token=$2
 
@@ -481,9 +481,10 @@ create_api_token() {
         return 1
     fi
 
-    sed -i "s|REMNAWAVE_API_TOKEN=.*|REMNAWAVE_API_TOKEN=$api_token|" "$target_dir/docker-compose.yml"
+    sed -i "s|prosekov_API_TOKEN=.*|prosekov_API_TOKEN=$api_token|" "$target_dir/docker-compose.yml"
 
     sleep 1
 
     echo -e "${COLOR_GREEN}${LANG[API_TOKEN_ADDED]}${COLOR_RESET}" >&2
 }
+

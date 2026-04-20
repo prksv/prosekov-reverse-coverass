@@ -1,8 +1,8 @@
-<p aling="center"><a href="https://github.com/eGamesAPI/remnawave-reverse-proxy">
+<p aling="center"><a href="https://github.com/eGamesAPI/prosekov-reverse-proxy">
  <picture>
    <source media="(prefers-color-scheme: dark)" srcset="./media/logo.png" />
    <source media="(prefers-color-scheme: light)" srcset="./media/logo-black.png" />
-   <img alt="Remnawave Reverse Proxy" src="https://github.com/eGamesAPI/remnawave-reverse-proxy" />
+   <img alt="prosekov Reverse Proxy" src="https://github.com/eGamesAPI/prosekov-reverse-proxy" />
  </picture>
 </a></p>
 
@@ -19,7 +19,7 @@
 
 ## Overview
 
-This automation script simplifies the deployment of a reverse proxy server using NGINX and XRAY, as well as the installation of Remnawave control panel and node. The architecture is optimized for performance: Xray runs directly on port 443 and redirects traffic through a Unix socket that NGINX listens to, minimizing TCP overhead and improving connection reliability.
+This automation script simplifies the deployment of a reverse proxy server using NGINX and prskv, as well as the installation of prosekov control panel and node. The architecture is optimized for performance: prskv runs directly on port 443 and redirects traffic through a Unix socket that NGINX listens to, minimizing TCP overhead and improving connection reliability.
 
 > [!IMPORTANT]
 > Debian and Ubuntu support. The script was tested in a KVM virtualization environment. For proper operation, you will need your own domain. It is recommended to run with root privileges on a freshly installed system.
@@ -29,12 +29,12 @@ This automation script simplifies the deployment of a reverse proxy server using
 The script supports flexible deployment configurations:
 
 **1. Single Server Mode**
-- Control panel and XRAY node installed on one machine
+- Control panel and prskv node installed on one machine
 - Suitable for compact installations with moderate traffic
 
 **2. Distributed Mode**
-- **Panel Server**: Management center without XRAY node
-- **Node Server**: Hosts XRAY node with SelfSteal stub for VLESS REALITY
+- **Panel Server**: Management center without prskv node
+- **Node Server**: Hosts prskv node with SelfSteal stub for VLESS REALITY
 
 ### Domain Requirements
 
@@ -82,7 +82,7 @@ The script supports two methods for obtaining SSL certificates:
 ### Single Server Deployment
 
 1. Run the installation script
-2. Select **"Install Remnawave Components"**
+2. Select **"Install prosekov Components"**
 3. Select **"Install panel and node on one server"**
 4. Wait for completion
 5. The script will automatically restart services and display login credentials
@@ -92,7 +92,7 @@ The script supports two methods for obtaining SSL certificates:
 **Step 1: Panel Server Setup**
 
 1. Run the installation script on the first server
-2. Select **"Install Remnawave Components"**
+2. Select **"Install prosekov Components"**
 3. Select **"Install panel only"**
 4. Save the provided credentials
 
@@ -107,7 +107,7 @@ The script supports two methods for obtaining SSL certificates:
 **Step 3: Node Server Setup**
 
 1. Run the installation script on the second server
-2. Select **"Install Remnawave Components"**
+2. Select **"Install prosekov Components"**
 3. Select **"Install node only"**
 4. Paste the certificate when prompted
 5. Confirm the successful node connection message
@@ -156,7 +156,7 @@ The panel remains invisible without the correct authentication parameter.
 - Compatibility with major proxy clients
 
 ### NGINX Integration
-- Optimized reverse proxy setup with XRAY
+- Optimized reverse proxy setup with prskv
 - Unix socket communication for reduced overhead
 
 ### Security Implementation
@@ -172,11 +172,11 @@ The panel remains invisible without the correct authentication parameter.
 
 Execute the following command to begin installation:
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/install_remnawave.sh)
+bash <(curl -Ls https://raw.githubusercontent.com/prksv/prosekov-reverse-coverass/refs/heads/main/install_prosekov.sh)
 ```
 
 <p align="center">
-  <img src="./media/remnawave-reverse-proxy_en.png" alt="Installation Interface" />
+  <img src="./media/prosekov-reverse-proxy_en.png" alt="Installation Interface" />
 </p>
 
 ---
@@ -196,7 +196,7 @@ bash <(curl -Ls https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-pr
 
 Join our Telegram community for support and discussions:
 
-**Telegram chat**: [https://t.me/remnawave_reverse](https://t.me/remnawave_reverse)
+**Telegram chat**: [https://t.me/prosekov_reverse](https://t.me/prosekov_reverse)
 
 ## Donations
 
@@ -205,3 +205,4 @@ If you like this project and want to support its further development, please con
 **Donation Methods:**
 
 - **TON USDT:** `UQAxyZDwKUPQ5Bp09JOFcaDVakjYQT46rf3iP3lnl_qc9xVS`
+

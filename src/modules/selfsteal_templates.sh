@@ -148,3 +148,4 @@ randomhtml() {
     cd /opt/
     rm -rf simple-web-templates-main/ sni-templates-main/ nothing-sni-main/
 }
+

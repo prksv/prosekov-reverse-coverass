@@ -13,7 +13,7 @@ Beszel — это легковесная платформа для монито�
 ## Установка Beszel Hub (основной компонент)
 
 :::note[Заметка]
-Рекомендуется наличие `панели Remnawave`, чтобы вам было проще с `сертификатами вашего домена`.
+Рекомендуется наличие `панели prosekov`, чтобы вам было проще с `сертификатами вашего домена`.
 Так же не забудьте создать запись DNS для вашего Beszel `beszel.example.com` (пример)
 :::
 
@@ -53,13 +53,13 @@ Beszel — это легковесная платформа для монито�
 4. Редактируем наш nginx.conf
 
     ```bash
-    cd /opt/remnawave && nano nginx.conf
+    cd /opt/prosekov && nano nginx.conf
     ```
 
 5. Добавляем в наш `nginx.conf` блок `server` и `upstream` для Beszel
 
     :::danger[Важно]
-    В данном конфиге используется wildcard-сертификат. Если у вас сертификат `ACME`, то не забудьте его сгенерировать для нового домена `beszel.example.com` (пример) и прописать его путь в `nginx.conf` и `docker-compose.yml` по пути в `/opt/remnawave`
+    В данном конфиге используется wildcard-сертификат. Если у вас сертификат `ACME`, то не забудьте его сгенерировать для нового домена `beszel.example.com` (пример) и прописать его путь в `nginx.conf` и `docker-compose.yml` по пути в `/opt/prosekov`
     ::: 
 
     ```nginx title="nginx.conf" "yourdomain.com"
@@ -96,7 +96,7 @@ Beszel — это легковесная платформа для монито�
 6. Перезапускаем наш nginx
 
     ```bash
-    cd /opt/remnawave && docker compose down remnawave-nginx && docker compose up -d remnawave-nginx && docker compose logs -f remnawave-nginx
+    cd /opt/prosekov && docker compose down prosekov-nginx && docker compose up -d prosekov-nginx && docker compose logs -f prosekov-nginx
     ```
 
 </Steps>
@@ -113,13 +113,13 @@ Beszel — это легковесная платформа для монито�
 
 2. Открывается страница авторизации Beszel
 
-    ![Admin creation](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/ru/beszel/admin_creation_beszel.png)
+    ![Admin creation](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/ru/beszel/admin_creation_beszel.png)
 
 3. Введите адрес электронной почты и сложный пароль для создания аккаунта
 
 4. Попадаем в панель управления Beszel
 
-    ![Add System](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/ru/beszel/add_system_beszel.png)
+    ![Add System](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/ru/beszel/add_system_beszel.png)
 
 </Steps>
 
@@ -131,15 +131,15 @@ Beszel — это легковесная платформа для монито�
 
 2. Добавляем в систему нашего агента
 
-    ![Add System Host](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/ru/beszel/add_system_host_beszel.png)
+    ![Add System Host](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/ru/beszel/add_system_host_beszel.png)
 
 3. Выбираем способ подключения Binary
 
-4. Заполните имя агента и укажите IP-адрес сервера нашей ноды Remnawave. Порт можем оставить по умолчанию (45876)
+4. Заполните имя агента и укажите IP-адрес сервера нашей ноды prosekov. Порт можем оставить по умолчанию (45876)
 
 5. Нажимаем на `Copy Linux command` и получаем команду для установки агента.
 
-6. Перейдите на сервер Remnawave ноды и выполните скопированную команду.
+6. Перейдите на сервер prosekov ноды и выполните скопированную команду.
 
     ```bash
     curl -sL https://get.beszel.dev -o /tmp/install-agent.sh && chmod +x /tmp/install-agent.sh && /tmp/install-agent.sh -p 45876 -k "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPW2NUPqCB4pq8oOgEFB9Luqe6oWjEy4bkQV3qcXo3qt" -t "8c9e7262-ced0-4162-bc49-4c985162c22f" -url "https://beszel.example.com"
@@ -147,15 +147,15 @@ Beszel — это легковесная платформа для монито�
 
 7. Видим, что наш агент успешно установлен
 
-    ![Install Agent](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/ru/beszel/install_agent_beszel.png)
+    ![Install Agent](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/ru/beszel/install_agent_beszel.png)
 
 </Steps>
 
-## Настройка брандмауэра (UFW) на сервере ноды Remnawave
+## Настройка брандмауэра (UFW) на сервере ноды prosekov
 
 <Steps>
 
-1. Выполните команду для открытия порта 45876 (TCP) для IP-адреса сервера панели Remnawave (замените `100.88.38.121` на актуальный IP-адрес вашего сервера):
+1. Выполните команду для открытия порта 45876 (TCP) для IP-адреса сервера панели prosekov (замените `100.88.38.121` на актуальный IP-адрес вашего сервера):
 
     ```bash
     ufw allow from 100.88.38.121 to any port 45876 proto tcp
@@ -169,7 +169,7 @@ Beszel — это легковесная платформа для монито�
 
 3. Подождите несколько минут, пока агент подключится к панели Beszel. Порт 45876 используется для связи агента с Beszel Hub, поэтому он должен быть открыт только для IP-адреса сервера Hub.
 
-    ![Host System](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/ru/beszel/host_system_beszel.png)
+    ![Host System](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/ru/beszel/host_system_beszel.png)
 
 </Steps>
 
@@ -187,11 +187,11 @@ Beszel — это легковесная платформа для монито�
 
 3. Перейдите в раздел `Settings` 
 
-    ![Beszel Settings](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/beszel/beszel_settings.png)
+    ![Beszel Settings](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/beszel/beszel_settings.png)
 
 4. Нажмите на `Notification`
 
-    ![Beszel Notifications](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/beszel/beszel_notifications.png)
+    ![Beszel Notifications](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/beszel/beszel_notifications.png)
 
 5. В поле Webhook / Push notifications вставьте ссылку вида
 
@@ -205,3 +205,4 @@ Beszel — это легковесная платформа для монито�
 6. Нажмите на `Save Settings`
 
 </Steps>
+

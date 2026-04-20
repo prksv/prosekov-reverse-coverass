@@ -2,7 +2,7 @@
 # Module: Install Panel Only
 
 install_panel_nginx() {
-    mkdir -p /opt/remnawave && cd /opt/remnawave
+    mkdir -p /opt/prosekov && cd /opt/prosekov
 
     reading "${LANG[ENTER_PANEL_DOMAIN]}" PANEL_DOMAIN
     check_domain "$PANEL_DOMAIN" true true
@@ -58,7 +58,7 @@ API_INSTANCES=1
 
 ### DATABASE ###
 # FORMAT: postgresql://{user}:{password}@{host}:{port}/{database}
-DATABASE_URL="postgresql://postgres:postgres@remnawave-db:5432/postgres"
+DATABASE_URL="postgresql://postgres:postgres@prosekov-db:5432/postgres"
 
 ### REDIS ###
 REDIS_SOCKET=/var/run/valkey/valkey.sock
@@ -101,7 +101,7 @@ FRONT_END_DOMAIN=$PANEL_DOMAIN
 ### Review documentation: https://remna.st/docs/install/environment-variables#domains
 SUB_PUBLIC_DOMAIN=$SUB_DOMAIN
 
-### If CUSTOM_SUB_PREFIX is set in @remnawave/subscription-page, append the same path to SUB_PUBLIC_DOMAIN. Example: SUB_PUBLIC_DOMAIN=sub-page.example.com/sub ###
+### If CUSTOM_SUB_PREFIX is set in @prosekov/subscription-page, append the same path to SUB_PUBLIC_DOMAIN. Example: SUB_PUBLIC_DOMAIN=sub-page.example.com/sub ###
 
 ### SWAGGER ###
 SWAGGER_PATH=/docs
@@ -156,7 +156,7 @@ x-common: &common
 
 x-networks: &networks
   networks:
-    - remnawave-network
+    - prosekov-network
 
 x-logging: &logging
   logging:
@@ -169,10 +169,10 @@ x-env: &env
   env_file: .env
 
 services:
-  remnawave-db:
+  prosekov-db:
     image: postgres:18.3
-    container_name: 'remnawave-db'
-    hostname: remnawave-db
+    container_name: 'prosekov-db'
+    hostname: prosekov-db
     <<: [*common, *logging, *env, *networks]
     environment:
       - POSTGRES_USER=\${POSTGRES_USER}
@@ -182,17 +182,17 @@ services:
     ports:
       - '127.0.0.1:6767:5432'
     volumes:
-      - remnawave-db-data:/var/lib/postgresql
+      - prosekov-db-data:/var/lib/postgresql
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U \$\${POSTGRES_USER} -d \$\${POSTGRES_DB}']
       interval: 3s
       timeout: 10s
       retries: 3
 
-  remnawave:
-    image: remnawave/backend:2
-    container_name: remnawave
-    hostname: remnawave
+  prosekov:
+    image: prosekov/backend:2
+    container_name: prosekov
+    hostname: prosekov
     <<: [*common, *logging, *env, *networks]
     volumes:
       - valkey-socket:/var/run/valkey
@@ -206,15 +206,15 @@ services:
       retries: 3
       start_period: 30s
     depends_on:
-      remnawave-db:
+      prosekov-db:
         condition: service_healthy
-      remnawave-redis:
+      prosekov-redis:
         condition: service_healthy
 
-  remnawave-redis:
+  prosekov-redis:
     image: valkey/valkey:9.0.3-alpine
-    container_name: remnawave-redis
-    hostname: remnawave-redis
+    container_name: prosekov-redis
+    hostname: prosekov-redis
     <<: [*common, *logging, *networks]
     volumes:
       - valkey-socket:/var/run/valkey
@@ -233,10 +233,10 @@ services:
       timeout: 10s
       retries: 3
 
-  remnawave-nginx:
+  prosekov-nginx:
     image: nginx:1.28
-    container_name: remnawave-nginx
-    hostname: remnawave-nginx
+    container_name: prosekov-nginx
+    hostname: prosekov-nginx
     <<: [*common, *logging]
     network_mode: host
     volumes:
@@ -276,44 +276,44 @@ installation_panel() {
         SUB_CERT_DOMAIN="$SUB_DOMAIN"
     fi
 
-    cat >> /opt/remnawave/docker-compose.yml <<EOL
+    cat >> /opt/prosekov/docker-compose.yml <<EOL
 
-  remnawave-subscription-page:
-    image: remnawave/subscription-page:latest
-    container_name: remnawave-subscription-page
-    hostname: remnawave-subscription-page
+  prosekov-subscription-page:
+    image: prosekov/subscription-page:latest
+    container_name: prosekov-subscription-page
+    hostname: prosekov-subscription-page
     <<: [*common, *logging, *networks]
     depends_on:
-      remnawave:
+      prosekov:
         condition: service_healthy
     environment:
-      - REMNAWAVE_PANEL_URL=http://remnawave:3000
+      - prosekov_PANEL_URL=http://prosekov:3000
       - APP_PORT=3010
-      - REMNAWAVE_API_TOKEN=\$api_token
+      - prosekov_API_TOKEN=\$api_token
     ports:
       - '127.0.0.1:3010:3010'
 
 networks:
-  remnawave-network:
-    name: remnawave-network
+  prosekov-network:
+    name: prosekov-network
     driver: bridge
     external: false
 
 volumes:
-  remnawave-db-data:
+  prosekov-db-data:
     driver: local
     external: false
-    name: remnawave-db-data
+    name: prosekov-db-data
   valkey-socket:
     name: valkey-socket
     driver: local
     external: false
 EOL
 
-    cat > /opt/remnawave/nginx.conf <<EOL
+    cat > /opt/prosekov/nginx.conf <<EOL
 server_names_hash_bucket_size 64;
 
-upstream remnawave {
+upstream prosekov {
     server 127.0.0.1:3000;
 }
 
@@ -369,7 +369,7 @@ server {
             return 444;
         }
         proxy_http_version 1.1;
-        proxy_pass http://remnawave;
+        proxy_pass http://prosekov;
         proxy_set_header Host \$host;
         proxy_set_header Upgrade \$http_upgrade;
         proxy_set_header Connection \$connection_upgrade;
@@ -390,7 +390,7 @@ server {
         }
         
         proxy_http_version 1.1;
-        proxy_pass http://remnawave;
+        proxy_pass http://prosekov;
         proxy_set_header Host \$host;
         proxy_set_header Upgrade \$http_upgrade;
         proxy_set_header Connection \$connection_upgrade;
@@ -444,15 +444,15 @@ EOL
 
     echo -e "${COLOR_YELLOW}${LANG[STARTING_PANEL]}${COLOR_RESET}"
     sleep 1
-    cd /opt/remnawave
+    cd /opt/prosekov
     docker compose up -d > /dev/null 2>&1 &
 
     spinner $! "${LANG[WAITING]}"
 
     local domain_url="127.0.0.1:3000"
-    local target_dir="/opt/remnawave"
+    local target_dir="/opt/prosekov"
 
-    echo -e "${COLOR_YELLOW}${LANG[REGISTERING_REMNAWAVE]}${COLOR_RESET}"
+    echo -e "${COLOR_YELLOW}${LANG[REGISTERING_prosekov]}${COLOR_RESET}"
     sleep 20
 
     echo -e "${COLOR_YELLOW}${LANG[CHECK_CONTAINERS]}${COLOR_RESET}"
@@ -470,14 +470,14 @@ EOL
         sleep 60
     done
 
-    # Register Remnawave
-    local token=$(register_remnawave "$domain_url" "$SUPERADMIN_USERNAME" "$SUPERADMIN_PASSWORD")
+    # Register prosekov
+    local token=$(register_prosekov "$domain_url" "$SUPERADMIN_USERNAME" "$SUPERADMIN_PASSWORD")
     echo -e "${COLOR_GREEN}${LANG[REGISTRATION_SUCCESS]}${COLOR_RESET}"
 
-    # Generate Xray keys
+    # Generate prskv keys
     echo -e "${COLOR_YELLOW}${LANG[GENERATE_KEYS]}${COLOR_RESET}"
     sleep 1
-    local private_key=$(generate_xray_keys "$domain_url" "$token")
+    local private_key=$(generate_prskv_keys "$domain_url" "$token")
     printf "${COLOR_GREEN}${LANG[GENERATE_KEYS_SUCCESS]}${COLOR_RESET}\n"
 
     # Delete default config profile
@@ -508,15 +508,15 @@ EOL
     echo -e "${COLOR_YELLOW}${LANG[CREATING_API_TOKEN]}${COLOR_RESET}"
     create_api_token "$domain_url" "$token" "$target_dir"
 
-    # Stop and start Remnawave Subscription Page
-    echo -e "${COLOR_YELLOW}${LANG[STOPPING_REMNAWAVE_SUBSCRIPTION_PAGE]}${COLOR_RESET}"
+    # Stop and start prosekov Subscription Page
+    echo -e "${COLOR_YELLOW}${LANG[STOPPING_prosekov_SUBSCRIPTION_PAGE]}${COLOR_RESET}"
     sleep 1
-    docker compose down remnawave-subscription-page > /dev/null 2>&1 &
+    docker compose down prosekov-subscription-page > /dev/null 2>&1 &
     spinner $! "${LANG[WAITING]}"
 
-    echo -e "${COLOR_YELLOW}${LANG[STARTING_REMNAWAVE_SUBSCRIPTION_PAGE]}${COLOR_RESET}"
+    echo -e "${COLOR_YELLOW}${LANG[STARTING_prosekov_SUBSCRIPTION_PAGE]}${COLOR_RESET}"
     sleep 1
-    docker compose up -d remnawave-subscription-page > /dev/null 2>&1 &
+    docker compose up -d prosekov-subscription-page > /dev/null 2>&1 &
     spinner $! "${LANG[WAITING]}"
 
     clear
@@ -532,7 +532,7 @@ EOL
     echo -e "${COLOR_YELLOW}${LANG[PASSWORD]} ${COLOR_WHITE}$SUPERADMIN_PASSWORD${COLOR_RESET}"
     echo -e "${COLOR_YELLOW}-------------------------------------------------${COLOR_RESET}"
     echo -e "${COLOR_YELLOW}${LANG[RELAUNCH_CMD]}${COLOR_RESET}"
-    echo -e "${COLOR_GREEN}remnawave_reverse${COLOR_RESET}"
+    echo -e "${COLOR_GREEN}prosekov_reverse${COLOR_RESET}"
     echo -e "${COLOR_YELLOW}=================================================${COLOR_RESET}"
     echo -e "${COLOR_RED}${LANG[POST_PANEL_INSTRUCTION]}${COLOR_RESET}"
 }

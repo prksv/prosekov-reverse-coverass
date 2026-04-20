@@ -17,7 +17,7 @@ manage_warp_native() {
 
     case $WARP_OPTION in
         1)
-            if ! grep -q "remnanode:" /opt/remnawave/docker-compose.yml 2>/dev/null && \
+            if ! grep -q "remnanode:" /opt/prosekov/docker-compose.yml 2>/dev/null && \
                ! grep -q "remnanode:" /opt/remnanode/docker-compose.yml 2>/dev/null; then
                 echo -e "${COLOR_RED}${LANG[WARP_NO_NODE]}${COLOR_RESET}"
                 sleep 2
@@ -298,3 +298,4 @@ manage_warp_delete_settings() {
 
     echo -e "${COLOR_GREEN}${LANG[WARP_DELETE_SUCCESS]}${COLOR_RESET}"
 }
+

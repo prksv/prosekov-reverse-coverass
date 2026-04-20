@@ -7,7 +7,7 @@ import { Steps } from '@astrojs/starlight/components';
 import { LinkButton } from '@astrojs/starlight/components';
 
 Author: **[pluralplay](../../contribution/resources#pluralplay)**, **[kutovoys](../../contribution/resources#kutovoys)**  
-Deployment of an intelligent monitoring stack, including Grafana for creating dynamic dashboards, Victoria Metrics for storing and processing metrics, Node Exporter for monitoring servers, cAdvisor for analyzing containers, Xray Checker for controlling network connections, and Netbird for building a secure network architecture. This solution provides maximum transparency, performance, and security for your infrastructure.
+Deployment of an intelligent monitoring stack, including Grafana for creating dynamic dashboards, Victoria Metrics for storing and processing metrics, Node Exporter for monitoring servers, cAdvisor for analyzing containers, prskv Checker for controlling network connections, and Netbird for building a secure network architecture. This solution provides maximum transparency, performance, and security for your infrastructure.
 
 :::danger[Important]
 This guide describes the installation of services on a separate monitoring VPS server. The steps are described for a root user.
@@ -21,7 +21,7 @@ This guide describes the installation of services on a separate monitoring VPS s
 
 - cAdvisor - also an instrument for collecting metrics. It collects information about the performance of Docker containers.
 
-- Xray-Checker - checks the state of your hosts and sends metrics to Victoria Metrics.
+- prskv-Checker - checks the state of your hosts and sends metrics to Victoria Metrics.
 
 ## Scheme of work
 
@@ -93,13 +93,13 @@ Don't forget to add this server to the NetBird network, as this is how it is don
         networks:
           - grafana-network
 
-      xray-checker:
-        image: kutovoys/xray-checker
-        container_name: xray-checker
-        hostname: xraychecker
+      prskv-checker:
+        image: kutovoys/prskv-checker
+        container_name: prskv-checker
+        hostname: prskvchecker
         restart: unless-stopped
         environment:
-          - "SUBSCRIPTION_URL=https://subscription_link" # Here we specify the subscription link for XrayChecker
+          - "SUBSCRIPTION_URL=https://subscription_link" # Here we specify the subscription link for prskvChecker
           - "PROXY_STATUS_CHECK_URL=http://google.com/generate_204"
           - "PROXY_CHECK_INTERVAL=60"
         ports:
@@ -233,16 +233,16 @@ Don't forget to add this server to the NetBird network, as this is how it is don
             instance: "your_instance_name(server Grafana)"
     ```
 
-5. Create xray checker configuration file:
+5. Create prskv checker configuration file:
 
     ```bash
-    nano /opt/monitoring/vmagent/conf.d/xraychecker.yml
+    nano /opt/monitoring/vmagent/conf.d/prskvchecker.yml
     ```
 
     Insert the following content:
 
-    ```yaml title="xraychecker.yml" "your_instance_name(server Grafana)"
-    - job_name: xray_checker
+    ```yaml title="prskvchecker.yml" "your_instance_name(server Grafana)"
+    - job_name: prskv_checker
       scrape_interval: 15s
       static_configs:
         - targets: ['127.0.0.1:2112']
@@ -355,7 +355,7 @@ Don't forget to add this server to the NetBird network, as this is how it is don
 
 </Steps>
 
-## Installation and configuration of the server with the Remnawave panel
+## Installation and configuration of the server with the prosekov panel
 
 <Steps>
 1. Create directories and install cadvisor, node_exporter, vmagent:
@@ -388,13 +388,13 @@ Don't forget to add this server to the NetBird network, as this is how it is don
 
     Insert the following content:
 
-    ```yaml title="cadvisor.yml" "your_instance_name(server Remnawave panel)"
+    ```yaml title="cadvisor.yml" "your_instance_name(server prosekov panel)"
     - job_name: integrations/cAdvisor
       scrape_interval: 15s
       static_configs:
         - targets: ['localhost:9101']
           labels:
-            instance: "your_instance_name(server Remnawave panel)"
+            instance: "your_instance_name(server prosekov panel)"
     ```
 
 4. Create node_exporter configuration file:
@@ -405,24 +405,24 @@ Don't forget to add this server to the NetBird network, as this is how it is don
 
     Insert the following content:
 
-    ```yaml title="nodeexporter.yml" "your_instance_name(server Remnawave panel)"
+    ```yaml title="nodeexporter.yml" "your_instance_name(server prosekov panel)"
     - job_name: integrations/node_exporter
       scrape_interval: 15s
       static_configs:
         - targets: ['localhost:9100']
           labels:
-            instance: "your_instance_name(server Remnawave panel)"
+            instance: "your_instance_name(server prosekov panel)"
     ```
-5. Create remnawave panel configuration file:
+5. Create prosekov panel configuration file:
 
     ```bash
-    nano /opt/monitoring/vmagent/conf.d/remnawave.yml
+    nano /opt/monitoring/vmagent/conf.d/prosekov.yml
     ```
 
     Insert the following content:
 
     :::danger[Important]
-    Replace username and password with your data, which are located at `/opt/remnawave/.env` (section `### PROMETHEUS ###`)
+    Replace username and password with your data, which are located at `/opt/prosekov/.env` (section `### PROMETHEUS ###`)
     ::: 
 
     Example
@@ -434,13 +434,13 @@ Don't forget to add this server to the NetBird network, as this is how it is don
     METRICS_PASS=VsCNutHF
     ```
 
-    ```yaml title="remnawave.yml" "your_instance_name(server Remnawave panel)" "xxxxxxx"
-    - job_name: remnawave
+    ```yaml title="prosekov.yml" "your_instance_name(server prosekov panel)" "xxxxxxx"
+    - job_name: prosekov
       scrape_interval: 15s
       static_configs:
         - targets: ['127.0.0.1:3001']
           labels:
-            instance: "your_instance_name(server Remnawave panel)"
+            instance: "your_instance_name(server prosekov panel)"
       basic_auth:
         username: "xxxxxxx"
         password: "xxxxxxx"
@@ -449,16 +449,16 @@ Don't forget to add this server to the NetBird network, as this is how it is don
 6. Forward the metrics port in `docker-compose.yml`:
 
     ```bash
-    nano /opt/remnawave/docker-compose.yml
+    nano /opt/prosekov/docker-compose.yml
     ```
 
     Find the following content and add:
 
     ```yaml title="docker-compose.yml" "127.0.0.1:3001:3001"
-    remnawave:
-      image: remnawave/backend:latest
-      container_name: remnawave
-      hostname: remnawave
+    prosekov:
+      image: prosekov/backend:latest
+      container_name: prosekov
+      hostname: prosekov
       restart: always
       env_file:
         - .env
@@ -466,11 +466,11 @@ Don't forget to add this server to the NetBird network, as this is how it is don
         - '127.0.0.1:3000:3000'
         - '127.0.0.1:3001:3001' # Metrics port
       networks:
-        - remnawave-network
+        - prosekov-network
       depends_on:
-        remnawave-db:
+        prosekov-db:
           condition: service_healthy
-        remnawave-redis:
+        prosekov-redis:
           condition: service_healthy
       logging:
         driver: 'json-file'
@@ -482,7 +482,7 @@ Don't forget to add this server to the NetBird network, as this is how it is don
 7. Restart docker-compose:
 
     ```bash
-    cd /opt/remnawave && docker compose down && docker compose up -d && docker compose logs -f -t
+    cd /opt/prosekov && docker compose down && docker compose up -d && docker compose logs -f -t
     ```
 
 8. Create cadvisor service file:
@@ -590,7 +590,7 @@ Don't forget to add this server to the NetBird network, as this is how it is don
 
 </Steps>
 
-## Installation and configuration of the server with the Remnawave node
+## Installation and configuration of the server with the prosekov node
 
 <Steps>
 
@@ -624,13 +624,13 @@ Don't forget to add this server to the NetBird network, as this is how it is don
 
     Insert the following content:
 
-    ```yaml title="cadvisor.yml" "your_instance_name(server Remnawave node)"
+    ```yaml title="cadvisor.yml" "your_instance_name(server prosekov node)"
     - job_name: integrations/cAdvisor
       scrape_interval: 15s
       static_configs:
         - targets: ['localhost:9101']
           labels:
-            instance: "your_instance_name(server Remnawave node)"
+            instance: "your_instance_name(server prosekov node)"
     ```
 
 4. Create node_exporter configuration file:
@@ -641,13 +641,13 @@ Don't forget to add this server to the NetBird network, as this is how it is don
 
     Insert the following content:
 
-    ```yaml title="nodeexporter.yml" "your_instance_name(server Remnawave node)"
+    ```yaml title="nodeexporter.yml" "your_instance_name(server prosekov node)"
     - job_name: integrations/node_exporter
       scrape_interval: 15s
       static_configs:
         - targets: ['localhost:9100']
           labels:
-            instance: "your_instance_name(server Remnawave node)"
+            instance: "your_instance_name(server prosekov node)"
     ```
 
 5. Create cadvisor service file:
@@ -769,7 +769,7 @@ Don't forget to add this server to the NetBird network, as this is how it is don
 
 3. We get to the main menu of Grafana
 
-    ![Grafana main menu](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/grafana/grafana_main_menu.png)
+    ![Grafana main menu](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/grafana/grafana_main_menu.png)
 
 4. Go to the **Connections** --> **Data Sources** section
 
@@ -777,7 +777,7 @@ Don't forget to add this server to the NetBird network, as this is how it is don
 
 6. In the Connection section, in the `URL` field, enter `http://vmsingle:8428`
 
-    ![Grafana data source](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/grafana/grafana_connection.png)
+    ![Grafana data source](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/grafana/grafana_connection.png)
 
 7. Click the **Save & Test** button at the bottom of the page and check that the connection is established
 
@@ -787,7 +787,7 @@ Don't forget to add this server to the NetBird network, as this is how it is don
 
 List of Dashboard:
 
-- [Remnawave Dashboard](https://raw.githubusercontent.com/pluralplay/awesome-docs/main/grafana/dashboards/remnawave-dashboard.json) by [kastov](https://github.com/kastov)
+- [prosekov Dashboard](https://raw.githubusercontent.com/pluralplay/awesome-docs/main/grafana/dashboards/prosekov-dashboard.json) by [kastov](https://github.com/kastov)
 - [cAdvisor Dashboard](https://raw.githubusercontent.com/pluralplay/awesome-docs/main/grafana/dashboards/cadvisor.json) by [grafana official](https://github.com/grafana)
 - [Node Overview](https://raw.githubusercontent.com/pluralplay/awesome-docs/main/grafana/dashboards/node-overview.json) by [Kutovoys](https://github.com/Kutovoys)
 - [Network System](https://raw.githubusercontent.com/pluralplay/awesome-docs/main/grafana/dashboards/network.json) by [Kutovoys](https://github.com/Kutovoys)
@@ -805,7 +805,7 @@ List of Dashboard:
 
 4. Where victoriametrics select our prometheus
 
-    ![Grafana Dashboard](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/grafana/grafana_dashboard.png)
+    ![Grafana Dashboard](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/grafana/grafana_dashboard.png)
 
 5. Click the **Import** button, this template will be loaded
 

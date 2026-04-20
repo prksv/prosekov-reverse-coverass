@@ -1,6 +1,6 @@
 ---
-title: Replacing default nginx with SWAG (Secure Web Application Gateway) and configuring it for Remnawave
-description: A guide on installing and configuring SWAG (Secure Web Application Gateway) to replace the default nginx in Remnawave.
+title: Replacing default nginx with SWAG (Secure Web Application Gateway) and configuring it for prosekov
+description: A guide on installing and configuring SWAG (Secure Web Application Gateway) to replace the default nginx in prosekov.
 ---
 
 import { Aside, Steps, Tabs, TabItem, FileTree, Code, LinkCard } from '@astrojs/starlight/components';
@@ -17,7 +17,7 @@ First, you need to decide whether you want to use [SWAG](https://github.com/linu
 
 <div style={{ display: 'flex', justifyContent: 'center' }}>
   <img 
-    src="https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/swag/dialog.webp" 
+    src="https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/swag/dialog.webp" 
     alt="Netbird registration" 
     style={{ maxWidth: '60%' }} 
   />
@@ -63,11 +63,11 @@ First, you need to decide whether you want to use [SWAG](https://github.com/linu
         - 80:80 #optional
       restart: unless-stopped
       networks:
-        - remnawave-network
+        - prosekov-network
 
     networks:
-      remnawave-network:
-        name: remnawave-network
+      prosekov-network:
+        name: prosekov-network
           driver: bridge
           external: true
     ```
@@ -90,10 +90,10 @@ First, you need to decide whether you want to use [SWAG](https://github.com/linu
     dns_cloudflare_api_token = token
     ```
 
-5. Stop remnawave stack, delete nginx section in `/opt/remnawave/docker-compose.yml` and restart the stack.
+5. Stop prosekov stack, delete nginx section in `/opt/prosekov/docker-compose.yml` and restart the stack.
 
     ```bash
-    cd /opt/remnawave && docker compose down
+    cd /opt/prosekov && docker compose down
     ```
 
 6. Start swag's stack and monitor logs, we'll need them in a second.
@@ -114,21 +114,21 @@ First, you need to decide whether you want to use [SWAG](https://github.com/linu
 
 ## Configuring SWAG
 
-Now we need to implement the nginx configuration we had for SWAG to work with remnawave panel & nodes.
+Now we need to implement the nginx configuration we had for SWAG to work with prosekov panel & nodes.
 
 <Steps>
 
-1. Copy template for remnawave
+1. Copy template for prosekov
 
     ```bash
     cd /path/to/swag/config/nginx/proxy-confs
-    cp _template.subdomain.conf.sample remnawave.subdomain.conf
+    cp _template.subdomain.conf.sample prosekov.subdomain.conf
     ```
 
 2. Edit the configuration file
 
     ```bash
-    nano remnawave.subdomain.conf
+    nano prosekov.subdomain.conf
     ```
 
 3. If you want, you may delete everything in the file and paste the following:
@@ -172,7 +172,7 @@ Now we need to implement the nginx configuration we had for SWAG to work with re
 
             include /config/nginx/proxy.conf;
             include /config/nginx/resolver.conf;
-            set $upstream_app remnawave;
+            set $upstream_app prosekov;
             set $upstream_port 3000;
             set $upstream_proto http;
             proxy_pass $upstream_proto://$upstream_app:$upstream_port;
@@ -192,7 +192,7 @@ Now we need to implement the nginx configuration we had for SWAG to work with re
         location / {
             include /config/nginx/proxy.conf;
             include /config/nginx/resolver.conf;
-            set $upstream_app remnawave-subscription-page;
+            set $upstream_app prosekov-subscription-page;
             set $upstream_port 3010;
             set $upstream_proto http;
             proxy_pass $upstream_proto://$upstream_app:$upstream_port;
@@ -205,7 +205,7 @@ Now we need to implement the nginx configuration we had for SWAG to work with re
     }
     ```
 
-    You may get confused as a lot of strings are gone, that's because some parameters such as `upstream`, headers and others are already present in SWAG's `proxy.conf` and `ssl.conf`, so you don't need to repeat them. If you want to add some headers, you add them back from `/opt/remnawave/nginx.conf`.
+    You may get confused as a lot of strings are gone, that's because some parameters such as `upstream`, headers and others are already present in SWAG's `proxy.conf` and `ssl.conf`, so you don't need to repeat them. If you want to add some headers, you add them back from `/opt/prosekov/nginx.conf`.
 
 4. Navigate to `/path/to/swag/config/nginx/site-confs` and edit `default` file.
 

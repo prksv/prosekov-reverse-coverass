@@ -9,7 +9,7 @@ show_manage_panel_menu() {
     echo -e "${COLOR_YELLOW}2. ${LANG[STOP_PANEL_NODE]}${COLOR_RESET}"
     echo -e "${COLOR_YELLOW}3. ${LANG[UPDATE_PANEL_NODE]}${COLOR_RESET}"
     echo -e "${COLOR_YELLOW}4. ${LANG[VIEW_LOGS]}${COLOR_RESET}"
-    echo -e "${COLOR_YELLOW}5. ${LANG[REMNAWAVE_CLI]}${COLOR_RESET}"
+    echo -e "${COLOR_YELLOW}5. ${LANG[prosekov_CLI]}${COLOR_RESET}"
     echo -e "${COLOR_YELLOW}6. ${LANG[ACCESS_PANEL]}${COLOR_RESET}"
     echo -e ""
     echo -e "${COLOR_YELLOW}0. ${LANG[EXIT]}${COLOR_RESET}"
@@ -42,7 +42,7 @@ show_manage_panel_menu() {
             show_manage_panel_menu
             ;;
         5)
-            run_remnawave_cli
+            run_prosekov_cli
             sleep 2
             log_clear
             show_manage_panel_menu
@@ -54,7 +54,7 @@ show_manage_panel_menu() {
             show_manage_panel_menu
             ;;
         0)
-            remnawave_reverse
+            prosekov_reverse
             ;;
         *)
             echo -e "${COLOR_YELLOW}${LANG[MANAGE_PANEL_NODE_INVALID_CHOICE]}${COLOR_RESET}"
@@ -64,8 +64,8 @@ show_manage_panel_menu() {
     esac
 }
 
-run_remnawave_cli() {
-    if ! docker ps --format '{{.Names}}' | grep -q '^remnawave$'; then
+run_prosekov_cli() {
+    if ! docker ps --format '{{.Names}}' | grep -q '^prosekov$'; then
         echo -e "${COLOR_YELLOW}${LANG[CONTAINER_NOT_RUNNING]}${COLOR_RESET}"
         return 1
     fi
@@ -74,7 +74,7 @@ run_remnawave_cli() {
     exec > /dev/tty 2>&1
 
     echo -e "${COLOR_YELLOW}${LANG[RUNNING_CLI]}${COLOR_RESET}"
-    if docker exec -it -e TERM=xterm-256color remnawave remnawave; then
+    if docker exec -it -e TERM=xterm-256color prosekov prosekov; then
         echo -e "${COLOR_GREEN}${LANG[CLI_SUCCESS]}${COLOR_RESET}"
     else
         echo -e "${COLOR_RED}${LANG[CLI_FAILED]}${COLOR_RESET}"
@@ -87,8 +87,8 @@ run_remnawave_cli() {
 
 start_panel_node() {
     local dir=""
-    if [ -d "/opt/remnawave" ]; then
-        dir="/opt/remnawave"
+    if [ -d "/opt/prosekov" ]; then
+        dir="/opt/prosekov"
     elif [ -d "/opt/remnanode" ]; then
         dir="/opt/remnanode"
     else
@@ -98,7 +98,7 @@ start_panel_node() {
 
     cd "$dir" || { echo -e "${COLOR_RED}${LANG[CHANGE_DIR_FAILED]} $dir${COLOR_RESET}"; exit 1; }
 
-    if docker ps -q --filter "ancestor=remnawave/backend:latest" | grep -q . || docker ps -q --filter "ancestor=remnawave/node:latest" | grep -q . || docker ps -q --filter "ancestor=remnawave/backend:2" | grep -q .; then
+    if docker ps -q --filter "ancestor=prosekov/backend:latest" | grep -q . || docker ps -q --filter "ancestor=prosekov/node:latest" | grep -q . || docker ps -q --filter "ancestor=prosekov/backend:2" | grep -q .; then
         echo -e "${COLOR_GREEN}${LANG[PANEL_RUNNING]}${COLOR_RESET}"
     else
         echo -e "${COLOR_YELLOW}${LANG[STARTING_PANEL_NODE]}...${COLOR_RESET}"
@@ -111,8 +111,8 @@ start_panel_node() {
 
 stop_panel_node() {
     local dir=""
-    if [ -d "/opt/remnawave" ]; then
-        dir="/opt/remnawave"
+    if [ -d "/opt/prosekov" ]; then
+        dir="/opt/prosekov"
     elif [ -d "/opt/remnanode" ]; then
         dir="/opt/remnanode"
     else
@@ -121,10 +121,10 @@ stop_panel_node() {
     fi
 
     cd "$dir" || { echo -e "${COLOR_RED}${LANG[CHANGE_DIR_FAILED]} $dir${COLOR_RESET}"; exit 1; }
-    if ! docker ps -q --filter "ancestor=remnawave/backend:latest" | grep -q . && ! docker ps -q --filter "ancestor=remnawave/node:latest" | grep -q . && ! docker ps -q --filter "ancestor=remnawave/backend:2" | grep -q .; then
+    if ! docker ps -q --filter "ancestor=prosekov/backend:latest" | grep -q . && ! docker ps -q --filter "ancestor=prosekov/node:latest" | grep -q . && ! docker ps -q --filter "ancestor=prosekov/backend:2" | grep -q .; then
         echo -e "${COLOR_GREEN}${LANG[PANEL_STOPPED]}${COLOR_RESET}"
     else
-        echo -e "${COLOR_YELLOW}${LANG[STOPPING_REMNAWAVE]}...${COLOR_RESET}"
+        echo -e "${COLOR_YELLOW}${LANG[STOPPING_prosekov]}...${COLOR_RESET}"
         sleep 1
         docker compose down > /dev/null 2>&1 &
         spinner $! "${LANG[WAITING]}"
@@ -134,8 +134,8 @@ stop_panel_node() {
 
 update_panel_node() {
     local dir=""
-    if [ -d "/opt/remnawave" ]; then
-        dir="/opt/remnawave"
+    if [ -d "/opt/prosekov" ]; then
+        dir="/opt/prosekov"
     elif [ -d "/opt/remnanode" ]; then
         dir="/opt/remnanode"
     else
@@ -185,8 +185,8 @@ update_panel_node() {
 
 view_logs() {
     local dir=""
-    if [ -d "/opt/remnawave" ]; then
-        dir="/opt/remnawave"
+    if [ -d "/opt/prosekov" ]; then
+        dir="/opt/prosekov"
     elif [ -d "/opt/remnanode" ]; then
         dir="/opt/remnanode"
     else
@@ -196,7 +196,7 @@ view_logs() {
 
     cd "$dir" || { echo -e "${COLOR_RED}${LANG[CHANGE_DIR_FAILED]} $dir${COLOR_RESET}"; exit 1; }
 
-    if ! docker ps -q --filter "ancestor=remnawave/backend:latest" | grep -q . && ! docker ps -q --filter "ancestor=remnawave/node:latest" | grep -q . && ! docker ps -q --filter "ancestor=remnawave/backend:2" | grep -q .; then
+    if ! docker ps -q --filter "ancestor=prosekov/backend:latest" | grep -q . && ! docker ps -q --filter "ancestor=prosekov/node:latest" | grep -q . && ! docker ps -q --filter "ancestor=prosekov/backend:2" | grep -q .; then
         echo -e "${COLOR_RED}${LANG[CONTAINER_NOT_RUNNING]}${COLOR_RESET}"
         exit 1
     fi
@@ -231,7 +231,7 @@ manage_panel_access() {
             echo -e "${COLOR_YELLOW}${LANG[EXIT]}${COLOR_RESET}"
             sleep 2
             log_clear
-            remnawave_reverse
+            prosekov_reverse
             ;;
         *)
             echo -e "${COLOR_YELLOW}${LANG[IPV6_INVALID_CHOICE]}${COLOR_RESET}"
@@ -244,8 +244,8 @@ manage_panel_access() {
 
 open_panel_access() {
     local dir=""
-    if [ -d "/opt/remnawave" ]; then
-        dir="/opt/remnawave"
+    if [ -d "/opt/prosekov" ]; then
+        dir="/opt/prosekov"
     elif [ -d "/opt/remnanode" ]; then
         dir="/opt/remnanode"
     else
@@ -266,7 +266,7 @@ open_panel_access() {
     fi
 
     if [ "$webserver" = "nginx" ]; then
-        PANEL_DOMAIN=$(grep -B 20 "proxy_pass http://remnawave" "$dir/nginx.conf" | grep "server_name" | grep -v "server_name _" | awk '{print $2}' | sed 's/;//' | head -n 1)
+        PANEL_DOMAIN=$(grep -B 20 "proxy_pass http://prosekov" "$dir/nginx.conf" | grep "server_name" | grep -v "server_name _" | awk '{print $2}' | sed 's/;//' | head -n 1)
 
         cookie_line=$(grep -A 2 "map \$http_cookie \$auth_cookie" "$dir/nginx.conf" | grep "~*\w\+.*=")
         cookies_random1=$(echo "$cookie_line" | grep -oP '~*\K\w+(?==)')
@@ -299,10 +299,10 @@ open_panel_access() {
             exit 1
         fi
 
-        docker compose down remnawave-nginx > /dev/null 2>&1 &
+        docker compose down prosekov-nginx > /dev/null 2>&1 &
         spinner $! "${LANG[WAITING]}"
 
-        docker compose up -d remnawave-nginx > /dev/null 2>&1 &
+        docker compose up -d prosekov-nginx > /dev/null 2>&1 &
         spinner $! "${LANG[WAITING]}"
 
         ufw allow from 0.0.0.0/0 to any port 8443 proto tcp > /dev/null 2>&1
@@ -346,10 +346,10 @@ open_panel_access() {
         sed -i "s|https://{\$PANEL_DOMAIN} {|https://{\$PANEL_DOMAIN}:8443 {|g" "$dir/Caddyfile"
         sed -i "/https:\/\/{\$PANEL_DOMAIN}:8443 {/,/^}/ { /bind unix\/{\$CADDY_SOCKET_PATH}/d }" "$dir/Caddyfile"
 
-        docker compose down remnawave-caddy > /dev/null 2>&1 &
+        docker compose down prosekov-caddy > /dev/null 2>&1 &
         spinner $! "${LANG[WAITING]}"
 
-        docker compose up -d remnawave-caddy > /dev/null 2>&1 &
+        docker compose up -d prosekov-caddy > /dev/null 2>&1 &
         spinner $! "${LANG[WAITING]}"
 
         ufw allow from 0.0.0.0/0 to any port 8443 proto tcp > /dev/null 2>&1
@@ -372,8 +372,8 @@ open_panel_access() {
 
 close_panel_access() {
     local dir=""
-    if [ -d "/opt/remnawave" ]; then
-        dir="/opt/remnawave"
+    if [ -d "/opt/prosekov" ]; then
+        dir="/opt/prosekov"
     elif [ -d "/opt/remnanode" ]; then
         dir="/opt/remnanode"
     else
@@ -396,7 +396,7 @@ close_panel_access() {
     fi
 
     if [ "$webserver" = "nginx" ]; then
-        PANEL_DOMAIN=$(grep -B 20 "proxy_pass http://remnawave" "$dir/nginx.conf" | grep "server_name" | grep -v "server_name _" | awk '{print $2}' | sed 's/;//' | head -n 1)
+        PANEL_DOMAIN=$(grep -B 20 "proxy_pass http://prosekov" "$dir/nginx.conf" | grep "server_name" | grep -v "server_name _" | awk '{print $2}' | sed 's/;//' | head -n 1)
 
         if [ -z "$PANEL_DOMAIN" ]; then
             echo -e "${COLOR_RED}${LANG[NGINX_CONF_ERROR]}${COLOR_RESET}"
@@ -410,9 +410,9 @@ close_panel_access() {
                 exit 1
             fi
 
-            docker compose down remnawave-nginx > /dev/null 2>&1 &
+            docker compose down prosekov-nginx > /dev/null 2>&1 &
             spinner $! "${LANG[WAITING]}"
-            docker compose up -d remnawave-nginx > /dev/null 2>&1 &
+            docker compose up -d prosekov-nginx > /dev/null 2>&1 &
             spinner $! "${LANG[WAITING]}"
         else
             echo -e "${COLOR_YELLOW}${LANG[PORT_8443_NOT_CONFIGURED]}${COLOR_RESET}"
@@ -444,9 +444,9 @@ close_panel_access() {
 
             sed -i "s|redir https://{\$PANEL_DOMAIN}:8443{uri} permanent|redir https://{\$PANEL_DOMAIN}{uri} permanent|g" "$dir/Caddyfile"
 
-            docker compose down remnawave-caddy > /dev/null 2>&1 &
+            docker compose down prosekov-caddy > /dev/null 2>&1 &
             spinner $! "${LANG[WAITING]}"
-            docker compose up -d remnawave-caddy > /dev/null 2>&1 &
+            docker compose up -d prosekov-caddy > /dev/null 2>&1 &
             spinner $! "${LANG[WAITING]}"
         else
             echo -e "${COLOR_YELLOW}${LANG[PORT_8443_NOT_CONFIGURED]}${COLOR_RESET}"
@@ -465,3 +465,4 @@ close_panel_access() {
         fi
     fi
 }
+

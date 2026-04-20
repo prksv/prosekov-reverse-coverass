@@ -7,7 +7,7 @@ import { Steps } from '@astrojs/starlight/components';
 import { LinkButton } from '@astrojs/starlight/components';
 
 Автор: **[pluralplay](../../contribution/resources#pluralplay)**, **[kutovoys](../../contribution/resources#kutovoys)**  
-Развертывание интеллектуального стека мониторинга, включающего Grafana для создания динамичных дашбордов, Victoria Metrics для хранения и обработки метрик, Node Exporter для мониторинга серверов, cAdvisor для анализа контейнеров, Xray Checker для контроля сетевых соединений и Netbird для построения безопасной сетевой архитектуры. Это решение обеспечивает максимальную прозрачность, производительность и безопасность вашей инфраструктуры.
+Развертывание интеллектуального стека мониторинга, включающего Grafana для создания динамичных дашбордов, Victoria Metrics для хранения и обработки метрик, Node Exporter для мониторинга серверов, cAdvisor для анализа контейнеров, prskv Checker для контроля сетевых соединений и Netbird для построения безопасной сетевой архитектуры. Это решение обеспечивает максимальную прозрачность, производительность и безопасность вашей инфраструктуры.
 
 :::danger[Важно]
 Инструкция описывает установку сервисов на отдельный мониторинговый VPS сервер. Описан вариант действий из-под пользователя root.
@@ -21,7 +21,7 @@ import { LinkButton } from '@astrojs/starlight/components';
 
 - cAdvisor - так-же является инструментом сбора метрик. Собирает информацию о производительности Docker-контейнеров.
 
-- Xray-Checker - проверка состояния ваших хостов, и отправка метрик в Victoria Metrics.
+- prskv-Checker - проверка состояния ваших хостов, и отправка метрик в Victoria Metrics.
 
 ## Cхема работы
 
@@ -93,13 +93,13 @@ import { LinkButton } from '@astrojs/starlight/components';
         networks:
           - grafana-network
 
-      xray-checker:
-        image: kutovoys/xray-checker
-        container_name: xray-checker
-        hostname: xraychecker
+      prskv-checker:
+        image: kutovoys/prskv-checker
+        container_name: prskv-checker
+        hostname: prskvchecker
         restart: unless-stopped
         environment:
-          - "SUBSCRIPTION_URL=https://subscription_link" # Тут указываем ссылку-подписку для XrayChecker
+          - "SUBSCRIPTION_URL=https://subscription_link" # Тут указываем ссылку-подписку для prskvChecker
           - "PROXY_STATUS_CHECK_URL=http://google.com/generate_204"
           - "PROXY_CHECK_INTERVAL=60"
         ports:
@@ -233,16 +233,16 @@ import { LinkButton } from '@astrojs/starlight/components';
             instance: "ваше_название_инстанса(сервера Grafana)"
     ```
 
-5. Создаем файл конфигурации xray checker:
+5. Создаем файл конфигурации prskv checker:
 
     ```bash
-    nano /opt/monitoring/vmagent/conf.d/xraychecker.yml
+    nano /opt/monitoring/vmagent/conf.d/prskvchecker.yml
     ```
 
     Вставляем следующее содержимое:
 
-    ```yaml title="xraychecker.yml" "ваше_название_инстанса(сервера Grafana)"
-    - job_name: xray_checker
+    ```yaml title="prskvchecker.yml" "ваше_название_инстанса(сервера Grafana)"
+    - job_name: prskv_checker
       scrape_interval: 15s
       static_configs:
         - targets: ['127.0.0.1:2112']
@@ -355,7 +355,7 @@ import { LinkButton } from '@astrojs/starlight/components';
 
 </Steps>
 
-## Установка и настройка сервера c панелью Remnawave
+## Установка и настройка сервера c панелью prosekov
 
 <Steps>
 1. Создаем директории и устанавливаем cadvisor, node_exporter, vmagent:
@@ -388,13 +388,13 @@ import { LinkButton } from '@astrojs/starlight/components';
 
     Вставляем следующее содержимое:
 
-    ```yaml title="cadvisor.yml" "ваше_название_инстанса(сервера Remnawave панели)"
+    ```yaml title="cadvisor.yml" "ваше_название_инстанса(сервера prosekov панели)"
     - job_name: integrations/cAdvisor
       scrape_interval: 15s
       static_configs:
         - targets: ['localhost:9101']
           labels:
-            instance: "ваше_название_инстанса(сервера Remnawave панели)"
+            instance: "ваше_название_инстанса(сервера prosekov панели)"
     ```
 
 4. Создаем файл конфигурации node_exporter:
@@ -405,24 +405,24 @@ import { LinkButton } from '@astrojs/starlight/components';
 
     Вставляем следующее содержимое:
 
-    ```yaml title="nodeexporter.yml" "ваше_название_инстанса(сервера Remnawave панели)"
+    ```yaml title="nodeexporter.yml" "ваше_название_инстанса(сервера prosekov панели)"
     - job_name: integrations/node_exporter
       scrape_interval: 15s
       static_configs:
         - targets: ['localhost:9100']
           labels:
-            instance: "ваше_название_инстанса(сервера Remnawave панели)"
+            instance: "ваше_название_инстанса(сервера prosekov панели)"
     ```
-5. Создаем файл конфигурации remnawave панели:
+5. Создаем файл конфигурации prosekov панели:
 
     ```bash
-    nano /opt/monitoring/vmagent/conf.d/remnawave.yml
+    nano /opt/monitoring/vmagent/conf.d/prosekov.yml
     ```
 
     Вставляем следующее содержимое:
 
     :::danger[Важно]
-    Замените username и password на свои данные, которые находятся по пути `/opt/remnawave/.env` (секция `### PROMETHEUS ###`)
+    Замените username и password на свои данные, которые находятся по пути `/opt/prosekov/.env` (секция `### PROMETHEUS ###`)
     ::: 
 
     Пример
@@ -434,13 +434,13 @@ import { LinkButton } from '@astrojs/starlight/components';
     METRICS_PASS=VsCNutHF
     ```
 
-    ```yaml title="remnawave.yml" "ваше_название_инстанса(сервера Remnawave панели)" "xxxxxxx"
-    - job_name: remnawave
+    ```yaml title="prosekov.yml" "ваше_название_инстанса(сервера prosekov панели)" "xxxxxxx"
+    - job_name: prosekov
       scrape_interval: 15s
       static_configs:
         - targets: ['127.0.0.1:3001']
           labels:
-            instance: "ваше_название_инстанса(сервера Remnawave панели)"
+            instance: "ваше_название_инстанса(сервера prosekov панели)"
       basic_auth:
         username: "xxxxxxx"
         password: "xxxxxxx"
@@ -449,16 +449,16 @@ import { LinkButton } from '@astrojs/starlight/components';
 6. Прокидываем порт метрики в `docker-compose.yml`:
 
     ```bash
-    nano /opt/remnawave/docker-compose.yml
+    nano /opt/prosekov/docker-compose.yml
     ```
 
     Находим следующее содержимое и добавляем:
 
     ```yaml title="docker-compose.yml" "127.0.0.1:3001:3001"
-    remnawave:
-      image: remnawave/backend:latest
-      container_name: remnawave
-      hostname: remnawave
+    prosekov:
+      image: prosekov/backend:latest
+      container_name: prosekov
+      hostname: prosekov
       restart: always
       env_file:
         - .env
@@ -466,11 +466,11 @@ import { LinkButton } from '@astrojs/starlight/components';
         - '127.0.0.1:3000:3000'
         - '127.0.0.1:3001:3001' # Порт метрики
       networks:
-        - remnawave-network
+        - prosekov-network
       depends_on:
-        remnawave-db:
+        prosekov-db:
           condition: service_healthy
-        remnawave-redis:
+        prosekov-redis:
           condition: service_healthy
       logging:
         driver: 'json-file'
@@ -482,7 +482,7 @@ import { LinkButton } from '@astrojs/starlight/components';
 7. Перезапускаем docker-compose::
 
     ```bash
-    cd /opt/remnawave && docker compose down && docker compose up -d && docker compose logs -f -t
+    cd /opt/prosekov && docker compose down && docker compose up -d && docker compose logs -f -t
     ```
 
 8. Создаем файл службы cadvisor:
@@ -590,7 +590,7 @@ import { LinkButton } from '@astrojs/starlight/components';
 
 </Steps>
 
-## Установка и настройка сервера c нодой Remnawave
+## Установка и настройка сервера c нодой prosekov
 
 <Steps>
 
@@ -624,13 +624,13 @@ import { LinkButton } from '@astrojs/starlight/components';
 
     Вставляем следующее содержимое:
 
-    ```yaml title="cadvisor.yml" "ваше_название_инстанса(сервера Remnawave ноды)"
+    ```yaml title="cadvisor.yml" "ваше_название_инстанса(сервера prosekov ноды)"
     - job_name: integrations/cAdvisor
       scrape_interval: 15s
       static_configs:
         - targets: ['localhost:9101']
           labels:
-            instance: "ваше_название_инстанса(сервера Remnawave ноды)"
+            instance: "ваше_название_инстанса(сервера prosekov ноды)"
     ```
 
 4. Создаем файл конфигурации node_exporter:
@@ -641,13 +641,13 @@ import { LinkButton } from '@astrojs/starlight/components';
 
     Вставляем следующее содержимое:
 
-    ```yaml title="nodeexporter.yml" "ваше_название_инстанса(сервера Remnawave ноды)"
+    ```yaml title="nodeexporter.yml" "ваше_название_инстанса(сервера prosekov ноды)"
     - job_name: integrations/node_exporter
       scrape_interval: 15s
       static_configs:
         - targets: ['localhost:9100']
           labels:
-            instance: "ваше_название_инстанса(сервера Remnawave ноды)"
+            instance: "ваше_название_инстанса(сервера prosekov ноды)"
     ```
 
 5. Создаем файл службы cadvisor:
@@ -769,7 +769,7 @@ import { LinkButton } from '@astrojs/starlight/components';
 
 3. Попадаем в главное меню Grafana
 
-    ![Grafana main menu](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/grafana/grafana_main_menu.png)
+    ![Grafana main menu](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/grafana/grafana_main_menu.png)
 
 4. Переходим в раздел **Connections** --> **Data Sources**
 
@@ -777,7 +777,7 @@ import { LinkButton } from '@astrojs/starlight/components';
 
 6. В секции Connection в поле `URL` вводим `http://vmsingle:8428`
 
-    ![Grafana data source](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/grafana/grafana_connection.png)
+    ![Grafana data source](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/grafana/grafana_connection.png)
 
 7. Нажимаем в самом низу страницы кнопку **Save & Test** и проверяем, что подключение установлено
 
@@ -787,7 +787,7 @@ import { LinkButton } from '@astrojs/starlight/components';
 
 Список Dashboard:
 
-- [Remnawave Dashboard](https://raw.githubusercontent.com/pluralplay/awesome-docs/main/grafana/dashboards/remnawave-dashboard.json) от [kastov](https://github.com/kastov)
+- [prosekov Dashboard](https://raw.githubusercontent.com/pluralplay/awesome-docs/main/grafana/dashboards/prosekov-dashboard.json) от [kastov](https://github.com/kastov)
 - [cAdvisor Dashboard](https://raw.githubusercontent.com/pluralplay/awesome-docs/main/grafana/dashboards/cadvisor.json) от [grafana official](https://github.com/grafana)
 - [Node Overview](https://raw.githubusercontent.com/pluralplay/awesome-docs/main/grafana/dashboards/node-overview.json) от [Kutovoys](https://github.com/Kutovoys)
 - [Network System](https://raw.githubusercontent.com/pluralplay/awesome-docs/main/grafana/dashboards/network.json) от [Kutovoys](https://github.com/Kutovoys)
@@ -805,8 +805,9 @@ import { LinkButton } from '@astrojs/starlight/components';
 
 4. Где victoriametrics выбираем наш prometheus
 
-    ![Grafana Dashboard](https://raw.githubusercontent.com/eGamesAPI/remnawave-reverse-proxy/refs/heads/main/docs/src/assets/en/grafana/grafana_dashboard.png)
+    ![Grafana Dashboard](https://raw.githubusercontent.com/eGamesAPI/prosekov-reverse-proxy/refs/heads/main/docs/src/assets/en/grafana/grafana_dashboard.png)
 
 5. Нажимаем кнопку **Import** данный шаблон будет загружен
 
 </Steps>
+

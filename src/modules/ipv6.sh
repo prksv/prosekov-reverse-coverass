@@ -31,7 +31,7 @@ manage_ipv6() {
         0)
             echo -e "${COLOR_YELLOW}${LANG[EXIT]}${COLOR_RESET}"
             log_clear
-            remnawave_reverse
+            prosekov_reverse
             ;;
         *)
             echo -e "${COLOR_YELLOW}${LANG[IPV6_INVALID_CHOICE]}${COLOR_RESET}"
@@ -87,3 +87,4 @@ disable_ipv6() {
     sysctl -p > /dev/null 2>&1
     echo -e "${COLOR_GREEN}${LANG[IPV6_DISABLED]}${COLOR_RESET}"
 }
+
